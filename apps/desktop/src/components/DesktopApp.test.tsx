@@ -3,9 +3,35 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "../App";
 
+async function enterStandalone(user: ReturnType<typeof userEvent.setup>) {
+  const btn = await screen.findByRole(
+    "button",
+    { name: /Open Standalone Workspace/i },
+    { timeout: 3000 },
+  );
+  await user.click(btn);
+}
+
 describe("Sharedots Desktop App", () => {
-  it("renders header, tabs, and probes host hardware on startup", async () => {
+  it("shows animated loader then shrinks logo to top with Join Room and Create Room", async () => {
     render(<App />);
+    expect(screen.getByText(/Initializing local node & workspace/i)).toBeInTheDocument();
+
+    await waitFor(
+      () => {
+        expect(screen.getByText(/Welcome to Sharedots Desktop/i)).toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
+    expect(screen.getByRole("button", { name: /Join Room/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Create Room/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Open Standalone Workspace/i })).toBeInTheDocument();
+  });
+
+  it("renders header, tabs, and probes host hardware on startup", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await enterStandalone(user);
 
     expect(screen.getByText("Sharedots Desktop")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Workspace/i })).toHaveAttribute("aria-selected", "true");
@@ -20,6 +46,7 @@ describe("Sharedots Desktop App", () => {
   it("switches smoothly between Workspace, Mesh & Node, and Telemetry tabs", async () => {
     const user = userEvent.setup();
     render(<App />);
+    await enterStandalone(user);
 
     // Default is Workspace IDE
     expect(screen.getByLabelText("Workspace code editor")).toBeInTheDocument();
@@ -38,6 +65,7 @@ describe("Sharedots Desktop App", () => {
   it("supports preset switching, filename editing, and Tab indentation in Workspace IDE", async () => {
     const user = userEvent.setup();
     render(<App />);
+    await enterStandalone(user);
 
     await user.click(screen.getByRole("button", { name: "Monte Carlo Pi" }));
     expect(screen.getByLabelText("Script filename")).toHaveValue("monte_carlo.py");
@@ -59,6 +87,7 @@ describe("Sharedots Desktop App", () => {
   it("shows clear message when running a job with no room connected", async () => {
     const user = userEvent.setup();
     render(<App />);
+    await enterStandalone(user);
 
     await user.click(screen.getByRole("button", { name: /Run on Room/i }));
     await waitFor(() => {
@@ -129,6 +158,7 @@ describe("Sharedots Desktop App", () => {
     });
 
     render(<App />);
+    await enterStandalone(user);
 
     // Open Mesh & Node -> Create Room
     await user.click(screen.getByRole("tab", { name: /Mesh & Node/i }));
@@ -153,6 +183,7 @@ describe("Sharedots Desktop App", () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
 
     render(<App />);
+    await enterStandalone(user);
     await user.click(screen.getByRole("tab", { name: /Mesh & Node/i }));
     await user.click(screen.getByRole("button", { name: "Create Room" }));
     await user.click(screen.getByRole("button", { name: /Create Room & Generate Invite/i }));
@@ -165,6 +196,7 @@ describe("Sharedots Desktop App", () => {
   it("updates CPU presets, RAM slider, and GPU toggle in Resource Guardrails", async () => {
     const user = userEvent.setup();
     render(<App />);
+    await enterStandalone(user);
 
     await user.click(screen.getByRole("tab", { name: /Mesh & Node/i }));
     await user.click(screen.getByRole("button", { name: /75%/i }));
@@ -179,6 +211,7 @@ describe("Sharedots Desktop App", () => {
   it("previews decoded sd_join_ invite code payload before connecting", async () => {
     const user = userEvent.setup();
     render(<App />);
+    await enterStandalone(user);
 
     await user.click(screen.getByRole("tab", { name: /Mesh & Node/i }));
     const input = screen.getByPlaceholderText(/sd_join_/i);
@@ -191,7 +224,7 @@ describe("Sharedots Desktop App", () => {
     expect(screen.getByText("room-1")).toBeInTheDocument();
   });
 
-  it("shifts shell theme to connected when in a room and resets on Leave", async () => {
+  it("creates room from launcher, shifts theme to connected, and confirms before exiting room", async () => {
     const user = userEvent.setup();
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = String(input);
@@ -216,23 +249,38 @@ describe("Sharedots Desktop App", () => {
     });
 
     const { container } = render(<App />);
-    const shell = container.querySelector(".sd-shell");
-    expect(shell).toHaveAttribute("data-room-state", "standalone");
-
-    await user.click(screen.getByRole("tab", { name: /Mesh & Node/i }));
-    await user.click(screen.getByRole("button", { name: "Create Room" }));
-    await user.click(screen.getByRole("button", { name: /Create Room & Generate Invite/i }));
+    const createChoice = await screen.findByRole(
+      "button",
+      { name: /Create Room/i },
+      { timeout: 3000 },
+    );
+    await user.click(createChoice);
+    await user.click(screen.getByRole("button", { name: /Create Room & Enter Workspace/i }));
 
     await waitFor(() => {
-      expect(shell).toHaveAttribute("data-room-state", "connected");
+      expect(container.querySelector(".sd-shell")).toHaveAttribute("data-room-state", "connected");
     });
     expect(screen.getByText("LIVE MESH")).toBeInTheDocument();
     expect(screen.getByText(/Mesh Connected · #room-88/i)).toBeInTheDocument();
 
+    // Clicking Leave opens confirmation popup instead of disconnecting immediately
     await user.click(screen.getByRole("button", { name: /Leave/i }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByText(/Exit Compute Room\?/i)).toBeInTheDocument();
+    expect(screen.getByText(/Are you sure you want to exit/i)).toBeInTheDocument();
+
+    // Cancel keeps user in room
+    await user.click(screen.getByRole("button", { name: /Stay in Room/i }));
     await waitFor(() => {
-      expect(shell).toHaveAttribute("data-room-state", "standalone");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
-    expect(screen.queryByText("LIVE MESH")).not.toBeInTheDocument();
+    expect(screen.getByText("LIVE MESH")).toBeInTheDocument();
+
+    // Confirm exit returns to launcher
+    await user.click(screen.getByRole("button", { name: /Leave/i }));
+    await user.click(screen.getByRole("button", { name: /Yes, Exit Room/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Welcome to Sharedots Desktop/i)).toBeInTheDocument();
+    });
   });
 });

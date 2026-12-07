@@ -25,6 +25,7 @@ interface Props {
   onJoin: (inviteCodeOrUrl: string) => Promise<void>;
   onCreateRoom?: (coordinatorUrl: string, roomName: string, alsoContribute: boolean) => Promise<void>;
   onCheckHealth?: (coordinatorUrl: string) => Promise<void>;
+  onExitRoom?: () => void;
 }
 
 export function JoinModal({
@@ -38,6 +39,7 @@ export function JoinModal({
   onJoin,
   onCreateRoom,
   onCheckHealth,
+  onExitRoom,
 }: Props) {
   const [mode, setMode] = useState<"join" | "create">("join");
   const [inputVal, setInputVal] = useState("");
@@ -199,6 +201,15 @@ export function JoinModal({
               >
                 {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 <span>{copied ? "Copied!" : "Copy Invite"}</span>
+              </button>
+            )}
+            {onExitRoom && (
+              <button
+                type="button"
+                onClick={onExitRoom}
+                className="inline-flex items-center gap-1 rounded border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 font-mono text-[10px] text-rose-200 hover:bg-rose-500/20"
+              >
+                <span>Exit Room</span>
               </button>
             )}
           </div>

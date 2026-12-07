@@ -2,9 +2,11 @@ import { decodeInviteCode } from "@sharedots/protocol/invite";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityFeed, type ActivityEvent } from "./components/ActivityFeed";
+import { ExitRoomModal } from "./components/ExitRoomModal";
 import { JoinModal } from "./components/JoinModal";
 import { ResourceSliders } from "./components/ResourceSliders";
 import { StatusHeader, type DesktopTab } from "./components/StatusHeader";
+import { WelcomeSplash } from "./components/WelcomeSplash";
 import { WorkspaceIDE } from "./components/WorkspaceIDE";
 import {
   cancelWorkspaceJob,
@@ -33,6 +35,8 @@ function nowTime(): string {
 }
 
 export function App() {
+  const [hasEnteredDashboard, setHasEnteredDashboard] = useState<boolean>(false);
+  const [skipSplash, setSkipSplash] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<DesktopTab>("workspace");
 
   const [status, setStatus] = useState<WorkerStatus>({
@@ -71,6 +75,7 @@ export function App() {
 
   // Modal & telemetry
   const [showSwitchModal, setShowSwitchModal] = useState<boolean>(false);
+  const [showExitConfirm, setShowExitConfirm] = useState<boolean>(false);
   const [uptimeSec, setUptimeSec] = useState<number>(0);
   const [completedTasks, setCompletedTasks] = useState<number>(0);
   const [events, setEvents] = useState<ActivityEvent[]>([
@@ -243,6 +248,7 @@ export function App() {
         ? `Joined room #${refreshed.room_id || roomId}`
         : `Joined #${refreshed.room_id || roomId} (coordinator currently offline)`,
     );
+    setHasEnteredDashboard(true);
   };
 
   const handleCreateRoom = async (
@@ -267,6 +273,7 @@ export function App() {
       setStatus(refreshed);
       pushEvent("ok", `Local worker joined #${created.roomId}`);
     }
+    setHasEnteredDashboard(true);
   };
 
   const handleCheckHealth = async (coordinatorUrl: string) => {
@@ -283,10 +290,13 @@ export function App() {
 
   const handleDisconnect = async () => {
     await tauriInvoke("disconnect_room");
+    setShowExitConfirm(false);
     setUptimeSec(0);
     setRoomSession(null);
     setRoomWorkers([]);
     setCoordinatorHealth(null);
+    setActiveJob(null);
+    setJobLogs([]);
     setStatus((prev) => ({
       ...prev,
       is_running: false,
@@ -294,8 +304,10 @@ export function App() {
       room_id: undefined,
       coordinator_url: undefined,
     }));
+    setSkipSplash(true);
+    setHasEnteredDashboard(false);
     pushEvent("warn", "Disconnected from compute room");
-    pushToast("info", "Left compute room");
+    pushToast("info", "Exited compute room");
   };
 
   const applyLimits = async (nextCpu: number, nextMemGb: number, nextGpu: boolean) => {
@@ -391,6 +403,27 @@ export function App() {
   );
   const memoryUsedMb = Math.round(status.memory_used_bytes / 1024 ** 2);
 
+  const hasActiveJob =
+    activeJob !== null &&
+    !["completed", "failed", "cancelled"].includes(activeJob.status.toLowerCase());
+
+  if (!hasEnteredDashboard) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <WelcomeSplash
+          skipSplash={skipSplash}
+          onJoin={handleJoin}
+          onCreateRoom={handleCreateRoom}
+          onCheckHealth={handleCheckHealth}
+          onEnterStandalone={() => {
+            setSkipSplash(true);
+            setHasEnteredDashboard(true);
+          }}
+        />
+      </MotionConfig>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div
@@ -407,7 +440,7 @@ export function App() {
           inviteCode={roomSession?.inviteCode}
           coordinatorOnline={coordinatorHealth ? coordinatorHealth.online : null}
           onTogglePause={handleTogglePause}
-          onDisconnect={handleDisconnect}
+          onDisconnect={() => setShowExitConfirm(true)}
           onOpenSwitchRoom={() => setShowSwitchModal(true)}
           onCopyInvite={() => pushToast("ok", "Invite code copied to clipboard")}
         />
@@ -446,6 +479,7 @@ export function App() {
                       onJoin={handleJoin}
                       onCreateRoom={handleCreateRoom}
                       onCheckHealth={handleCheckHealth}
+                      onExitRoom={() => setShowExitConfirm(true)}
                     />
 
                     <ResourceSliders
@@ -567,6 +601,18 @@ export function App() {
               coordinatorHealth={coordinatorHealth}
               onClose={() => setShowSwitchModal(false)}
               onJoin={handleJoin}
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {showExitConfirm && (
+            <ExitRoomModal
+              roomId={effectiveRoomId}
+              isContributing={status.is_running}
+              hasActiveJob={hasActiveJob}
+              onConfirm={handleDisconnect}
+              onCancel={() => setShowExitConfirm(false)}
             />
           )}
         </AnimatePresence>
