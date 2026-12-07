@@ -46,6 +46,40 @@ fn decode_invite_code(code: &str) -> Option<(String, String, String)> {
     Some((c, r, t))
 }
 
+fn base64_url_encode(input: &[u8]) -> String {
+    let alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity((input.len() + 2) / 3 * 4);
+    let mut i = 0;
+    while i < input.len() {
+        let b0 = input[i] as u32;
+        let b1 = if i + 1 < input.len() { input[i + 1] as u32 } else { 0 };
+        let b2 = if i + 2 < input.len() { input[i + 2] as u32 } else { 0 };
+        let triple = (b0 << 16) | (b1 << 8) | b2;
+
+        out.push(alphabet[((triple >> 18) & 0x3f) as usize] as char);
+        out.push(alphabet[((triple >> 12) & 0x3f) as usize] as char);
+        if i + 1 < input.len() {
+            out.push(alphabet[((triple >> 6) & 0x3f) as usize] as char);
+        }
+        if i + 2 < input.len() {
+            out.push(alphabet[(triple & 0x3f) as usize] as char);
+        }
+        i += 3;
+    }
+    out.replace('+', "-").replace('/', "_")
+}
+
+pub fn encode_invite_code_str(coordinator_url: &str, room_id: &str, token: &str) -> Result<String, String> {
+    let c = coordinator_url.trim().trim_end_matches('/');
+    let r = room_id.trim();
+    let t = token.trim();
+    if c.is_empty() || r.is_empty() || t.is_empty() {
+        return Err("coordinator_url, room_id, and token are required".to_string());
+    }
+    let payload = serde_json::json!({ "c": c, "r": r, "t": t }).to_string();
+    Ok(format!("sd_join_{}", base64_url_encode(payload.as_bytes())))
+}
+
 fn base64_url_decode(input: &str) -> Option<Vec<u8>> {
     let mut s = input.replace('-', "+").replace('_', "/");
     while s.len() % 4 != 0 {
@@ -150,6 +184,15 @@ pub fn toggle_pause(state: State<'_, DesktopSupervisorState>, paused: bool) -> R
 }
 
 #[tauri::command]
+pub fn encode_invite_code(
+    coordinator_url: String,
+    room_id: String,
+    token: String,
+) -> Result<String, String> {
+    encode_invite_code_str(&coordinator_url, &room_id, &token)
+}
+
+#[tauri::command]
 pub async fn update_limits(
     state: State<'_, DesktopSupervisorState>,
     cpu_limit: Option<f64>,
@@ -189,5 +232,23 @@ mod tests {
         assert!(decode_invite_code("").is_none());
         assert!(decode_invite_code("sd_join_").is_none());
         assert!(decode_invite_code("sd_join_invalid_non_json").is_none());
+    }
+
+    #[test]
+    fn test_encode_invite_code_roundtrip() {
+        let code = encode_invite_code_str("http://127.0.0.1:4000/", "room-xyz", "sec-abc")
+            .expect("should encode invite code");
+        assert!(code.starts_with("sd_join_"));
+        let decoded = decode_invite_code(&code).expect("should decode generated code");
+        assert_eq!(decoded.0, "http://127.0.0.1:4000");
+        assert_eq!(decoded.1, "room-xyz");
+        assert_eq!(decoded.2, "sec-abc");
+    }
+
+    #[test]
+    fn test_encode_invite_code_rejects_empty() {
+        assert!(encode_invite_code_str("", "room-1", "sec-1").is_err());
+        assert!(encode_invite_code_str("http://localhost:4000", "", "sec-1").is_err());
+        assert!(encode_invite_code_str("http://localhost:4000", "room-1", "").is_err());
     }
 }

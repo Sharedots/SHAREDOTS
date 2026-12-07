@@ -7,6 +7,9 @@ key.properties
 *.keystore
 *.aab
 *.exe
+!compiled-apps/
+!compiled-apps/**/*.exe
+!compiled-apps/**/*.msi
 *.apk
 *.a
 sharedots_backup.zip
@@ -134,6 +137,9 @@ scraped_static/
 compiled_apps/android/remotedots-ai-mobile.apk
 !apps/web-frontend/public/downloads/
 !apps/web-frontend/public/downloads/*.exe
+!compiled-apps/
+!compiled-apps/**/*.exe
+!compiled-apps/**/*.msi
 !apps/web-frontend/public/downloads/*.apk
 apps/web-frontend/public/downloads/remotedots-ai-mobile.apk
 compiled_apps/windows/

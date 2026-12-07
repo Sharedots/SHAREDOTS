@@ -4,6 +4,22 @@
 
 :root {
   color-scheme: dark;
+  --sd-bg: #09090b;
+  --sd-surface: #111114;
+  --sd-accent: #cf9fff;
+  --sd-room-glow: rgba(16, 185, 129, 0.14);
+}
+
+.sd-shell {
+  transition: background 420ms cubic-bezier(0.16, 1, 0.3, 1), border-color 320ms ease;
+}
+
+.sd-shell[data-room-state="connected"] {
+  background-image: radial-gradient(ellipse 80% 42% at 50% -8%, var(--sd-room-glow), transparent 70%);
+}
+
+.sd-shell[data-room-state="offline"] {
+  background-image: radial-gradient(ellipse 80% 42% at 50% -8%, rgba(244, 63, 94, 0.11), transparent 70%);
 }
 
 body {
@@ -12,6 +28,28 @@ body {
   color: #fafafa;
   font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth interactive defaults */
+button,
+a,
+input,
+select,
+textarea {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Allow text selection inside code editor and log consoles */
+textarea.sd-code,
+.sd-selectable {
+  user-select: text;
 }
 
 /* Custom hairline obsidian range slider */
@@ -33,11 +71,11 @@ input[type="range"].sd-range::-webkit-slider-thumb {
   background: #fafafa;
   border: 2px solid #c084fc;
   box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.16);
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease;
 }
 
 input[type="range"].sd-range::-webkit-slider-thumb:hover {
-  transform: scale(1.08);
+  transform: scale(1.1);
   box-shadow: 0 0 0 5px rgba(192, 132, 252, 0.25);
 }
 
@@ -57,5 +95,5 @@ input[type="range"].sd-range::-webkit-slider-thumb:hover {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.22);
 }

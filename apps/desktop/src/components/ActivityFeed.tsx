@@ -1,4 +1,15 @@
-import { Activity, CheckCircle2, Clock, Cpu, HardDrive, Server, Terminal } from "lucide-react";
+import {
+  Activity,
+  CheckCircle2,
+  Clock,
+  Cpu,
+  HardDrive,
+  Network,
+  Server,
+  Terminal,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import type { RoomWorkerInfo } from "../services/coordinator";
 
 export interface ActivityEvent {
   id: string;
@@ -20,6 +31,7 @@ interface Props {
   workerId?: string;
   runtimes: string[];
   events: ActivityEvent[];
+  roomWorkers?: RoomWorkerInfo[];
 }
 
 export function ActivityFeed({
@@ -35,6 +47,7 @@ export function ActivityFeed({
   workerId,
   runtimes,
   events,
+  roomWorkers = [],
 }: Props) {
   const formatUptime = (sec: number) => {
     const hrs = Math.floor(sec / 3600);
@@ -84,9 +97,11 @@ export function ActivityFeed({
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-              <div
-                className="h-full rounded-full bg-[#CF9FFF] transition-all duration-300"
-                style={{ width: `${clampedCpu}%` }}
+              <motion.div
+                initial={false}
+                animate={{ width: `${clampedCpu}%` }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="h-full rounded-full bg-[#CF9FFF]"
               />
             </div>
           </div>
@@ -102,9 +117,11 @@ export function ActivityFeed({
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-              <div
-                className="h-full rounded-full bg-zinc-200 transition-all duration-300"
-                style={{ width: `${ramPct}%` }}
+              <motion.div
+                initial={false}
+                animate={{ width: `${ramPct}%` }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="h-full rounded-full bg-zinc-200"
               />
             </div>
           </div>
@@ -168,6 +185,49 @@ export function ActivityFeed({
         </div>
       </section>
 
+      {/* Connected Room Workers (when available) */}
+      <AnimatePresence>
+        {roomWorkers.length > 0 && (
+          <motion.section
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2 }}
+            className="rounded-xl border border-emerald-500/20 bg-[#111114] p-4 space-y-2.5"
+          >
+            <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
+              <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-200">
+                <Network className="h-3.5 w-3.5 text-emerald-400" />
+                Room Workers
+              </span>
+              <span className="font-mono text-[10px] text-emerald-300">
+                {roomWorkers.filter((w) => w.status !== "offline").length} online
+              </span>
+            </div>
+            <div className="space-y-1.5 max-h-28 overflow-y-auto pr-1">
+              {roomWorkers.map((w) => (
+                <div
+                  key={w.workerId}
+                  className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-[#09090B]/70 px-2.5 py-1.5 font-mono text-[11px]"
+                >
+                  <span className="truncate text-zinc-200">
+                    {w.hostname}{" "}
+                    <span className="text-zinc-500">({w.cpuCores}c)</span>
+                  </span>
+                  <span
+                    className={`text-[10px] ${
+                      w.status === "offline" ? "text-zinc-500" : "text-emerald-400"
+                    }`}
+                  >
+                    {w.status.toUpperCase()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+
       {/* Node Event Log */}
       <section className="flex flex-1 flex-col rounded-xl border border-white/[0.08] bg-[#111114] p-4 min-h-[160px]">
         <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.06]">
@@ -178,12 +238,18 @@ export function ActivityFeed({
           <span className="font-mono text-[10px] text-zinc-500">{events.length} events</span>
         </div>
 
-        <div className="mt-2.5 flex-1 overflow-y-auto space-y-1.5 pr-1 font-mono text-[11px]">
+        <div className="sd-selectable mt-2.5 flex-1 overflow-y-auto space-y-1.5 pr-1 font-mono text-[11px]">
           {events.map((ev) => (
-            <div key={ev.id} className="flex items-start gap-2 leading-relaxed">
+            <motion.div
+              key={ev.id}
+              initial={{ opacity: 0, x: -4 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.16 }}
+              className="flex items-start gap-2 leading-relaxed"
+            >
               <span className="shrink-0 text-zinc-600">{ev.ts}</span>
               <span className={`${levelColor[ev.level]} break-words`}>{ev.text}</span>
-            </div>
+            </motion.div>
           ))}
         </div>
       </section>

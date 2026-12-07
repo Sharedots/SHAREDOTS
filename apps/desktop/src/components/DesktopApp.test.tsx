@@ -1,0 +1,238 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import App from "../App";
+
+describe("Sharedots Desktop App", () => {
+  it("renders header, tabs, and probes host hardware on startup", async () => {
+    render(<App />);
+
+    expect(screen.getByText("Sharedots Desktop")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Workspace/i })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /Mesh & Node/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Telemetry/i })).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByText(/Python 3\.12/i)).toBeInTheDocument();
+    });
+  });
+
+  it("switches smoothly between Workspace, Mesh & Node, and Telemetry tabs", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Default is Workspace IDE
+    expect(screen.getByLabelText("Workspace code editor")).toBeInTheDocument();
+
+    // Switch to Mesh & Node
+    await user.click(screen.getByRole("tab", { name: /Mesh & Node/i }));
+    expect(screen.getByText(/Room Hub & Connection/i)).toBeInTheDocument();
+    expect(screen.getByText(/Contribution Guardrails/i)).toBeInTheDocument();
+
+    // Switch to Telemetry
+    await user.click(screen.getByRole("tab", { name: /Telemetry/i }));
+    expect(screen.getByText(/Live Node Telemetry/i)).toBeInTheDocument();
+    expect(screen.getByText(/Node Activity/i)).toBeInTheDocument();
+  });
+
+  it("supports preset switching, filename editing, and Tab indentation in Workspace IDE", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: "Monte Carlo Pi" }));
+    expect(screen.getByLabelText("Script filename")).toHaveValue("monte_carlo.py");
+
+    const editor = screen.getByLabelText("Workspace code editor") as HTMLTextAreaElement;
+    expect(editor.value).toContain("pi_est");
+
+    // Test Tab key inserts 4 spaces
+    editor.focus();
+    editor.setSelectionRange(0, 0);
+    fireEvent.keyDown(editor, { key: "Tab", code: "Tab" });
+    await waitFor(() => {
+      expect((screen.getByLabelText("Workspace code editor") as HTMLTextAreaElement).value.startsWith("    ")).toBe(
+        true,
+      );
+    });
+  });
+
+  it("shows clear message when running a job with no room connected", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: /Run on Room/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/No active room\. Create or join a room/i)).toBeInTheDocument();
+    });
+  });
+
+  it("creates a room, generates invite code, and dispatches a workspace job (mocked coordinator)", async () => {
+    const user = userEvent.setup();
+
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/api/rooms")) {
+        return new Response(
+          JSON.stringify({
+            roomId: "room-77",
+            name: "test-room",
+            secret: "sec-77",
+            createdAt: Date.now(),
+          }),
+          { status: 201 },
+        );
+      }
+      if (url.endsWith("/api/health")) {
+        return new Response(JSON.stringify({ status: "ok", protocolVersion: 1 }), { status: 200 });
+      }
+      if (url.includes("/api/workers")) {
+        return new Response(JSON.stringify({ workers: [] }), { status: 200 });
+      }
+      if (url.includes("/api/artifacts/upload")) {
+        return new Response(
+          JSON.stringify({ artifactId: "art-77", filename: "hello_mesh.py", sha256: "00", sizeBytes: 10 }),
+          { status: 201 },
+        );
+      }
+      if (url.endsWith("/api/jobs")) {
+        return new Response(
+          JSON.stringify({
+            jobId: "job-77",
+            name: "desktop-hello_mesh",
+            status: "queued",
+            runtime: "python",
+            totalTasks: 4,
+            completedTasks: 0,
+            failedTasks: 0,
+          }),
+          { status: 201 },
+        );
+      }
+      if (url.includes("/api/jobs/job-77/logs")) {
+        return new Response(JSON.stringify({ logs: [] }), { status: 200 });
+      }
+      if (url.includes("/api/jobs/job-77")) {
+        return new Response(
+          JSON.stringify({
+            jobId: "job-77",
+            name: "desktop-hello_mesh",
+            status: "completed",
+            runtime: "python",
+            totalTasks: 4,
+            completedTasks: 4,
+            failedTasks: 0,
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+
+    render(<App />);
+
+    // Open Mesh & Node -> Create Room
+    await user.click(screen.getByRole("tab", { name: /Mesh & Node/i }));
+    await user.click(screen.getByRole("button", { name: "Create Room" }));
+    await user.click(screen.getByRole("button", { name: /Create Room & Generate Invite/i }));
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/#room-77/i).length).toBeGreaterThan(0);
+    });
+
+    // Switch back to Workspace and run job
+    await user.click(screen.getByRole("tab", { name: /Workspace/i }));
+    await user.click(screen.getByRole("button", { name: /Run on Room/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Dispatched job job-77/i)).toBeInTheDocument();
+    });
+  });
+
+  it("handles offline coordinator gracefully when creating a room", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
+
+    render(<App />);
+    await user.click(screen.getByRole("tab", { name: /Mesh & Node/i }));
+    await user.click(screen.getByRole("button", { name: "Create Room" }));
+    await user.click(screen.getByRole("button", { name: /Create Room & Generate Invite/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Coordinator offline at http:\/\/127\.0\.0\.1:4000/i)).toBeInTheDocument();
+    });
+  });
+
+  it("updates CPU presets, RAM slider, and GPU toggle in Resource Guardrails", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("tab", { name: /Mesh & Node/i }));
+    await user.click(screen.getByRole("button", { name: /75%/i }));
+
+    expect(screen.getByText(/Limits: 75% CPU/i)).toBeInTheDocument();
+
+    const gpuBtn = screen.getByRole("button", { pressed: false });
+    await user.click(gpuBtn);
+    expect(screen.getByText(/GPU On/i)).toBeInTheDocument();
+  });
+
+  it("previews decoded sd_join_ invite code payload before connecting", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("tab", { name: /Mesh & Node/i }));
+    const input = screen.getByPlaceholderText(/sd_join_/i);
+    await user.type(
+      input,
+      "sd_join_eyJjIjoiaHR0cDovLzEyNy4wLjAuMTo0MDAwIiwiciI6InJvb20tMSIsInQiOiJzZWMtMSJ9",
+    );
+
+    expect(screen.getByText(/Verified Invite Payload/i)).toBeInTheDocument();
+    expect(screen.getByText("room-1")).toBeInTheDocument();
+  });
+
+  it("shifts shell theme to connected when in a room and resets on Leave", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/api/rooms")) {
+        return new Response(
+          JSON.stringify({
+            roomId: "room-88",
+            name: "emerald-room",
+            secret: "sec-88",
+            createdAt: Date.now(),
+          }),
+          { status: 201 },
+        );
+      }
+      if (url.endsWith("/api/health")) {
+        return new Response(JSON.stringify({ status: "ok", protocolVersion: 1 }), { status: 200 });
+      }
+      if (url.includes("/api/workers")) {
+        return new Response(JSON.stringify({ workers: [] }), { status: 200 });
+      }
+      return new Response("{}", { status: 404 });
+    });
+
+    const { container } = render(<App />);
+    const shell = container.querySelector(".sd-shell");
+    expect(shell).toHaveAttribute("data-room-state", "standalone");
+
+    await user.click(screen.getByRole("tab", { name: /Mesh & Node/i }));
+    await user.click(screen.getByRole("button", { name: "Create Room" }));
+    await user.click(screen.getByRole("button", { name: /Create Room & Generate Invite/i }));
+
+    await waitFor(() => {
+      expect(shell).toHaveAttribute("data-room-state", "connected");
+    });
+    expect(screen.getByText("LIVE MESH")).toBeInTheDocument();
+    expect(screen.getByText(/Mesh Connected · #room-88/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Leave/i }));
+    await waitFor(() => {
+      expect(shell).toHaveAttribute("data-room-state", "standalone");
+    });
+    expect(screen.queryByText("LIVE MESH")).not.toBeInTheDocument();
+  });
+});

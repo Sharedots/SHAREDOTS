@@ -75,6 +75,7 @@ fn main() {
             commands::disconnect_room,
             commands::toggle_pause,
             commands::update_limits,
+            commands::encode_invite_code,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Sharedots desktop application");
