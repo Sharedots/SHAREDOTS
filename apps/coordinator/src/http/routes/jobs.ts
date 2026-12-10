@@ -1,14 +1,12 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { COORDINATOR_ROUTES } from "@sharedots/protocol";
 import type { JobManager } from "../../jobs/job-manager.js";
-import type { DaemonLogStore } from "../../logs/daemon-log-store.js";
 import type { RoomManager } from "../../rooms/room-manager.js";
 import { readJsonBody, requireRoomAuth, sendJson } from "../responder.js";
 
 export interface JobRouteContext {
   rooms: RoomManager;
   jobs: JobManager;
-  daemonLogs: DaemonLogStore;
 }
 
 export async function handleJobRoutes(
@@ -67,7 +65,6 @@ export async function handleJobRoutes(
     }
     const body = await readJsonBody(req);
     const entries = Array.isArray(body.logs) ? body.logs : [];
-    ctx.daemonLogs.append(auth.room.roomId, entries);
     sendJson(res, 200, { ok: true, count: entries.length });
     return true;
   }
@@ -79,8 +76,7 @@ export async function handleJobRoutes(
     const logs = jobIdFilter
       ? ctx.jobs.getJobLogs(jobIdFilter, limit)
       : ctx.jobs.getRecentLogs(limit);
-    const daemonLogs = jobIdFilter ? [] : ctx.daemonLogs.list(limit);
-    sendJson(res, 200, { logs, daemonLogs });
+    sendJson(res, 200, { logs, daemonLogs: [] });
     return true;
   }
 
