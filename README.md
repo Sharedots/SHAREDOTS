@@ -11,10 +11,10 @@
 ---
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-7C3AED?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
-[![CI / CD](https://img.shields.io/github/actions/workflow/status/Mausam5055/sharedots/ci.yml?branch=main&label=CI%20%2F%20CD&style=for-the-badge&logo=github-actions&logoColor=white&color=059669)](https://github.com/Mausam5055/sharedots/actions)
-[![Release v0.1.0](https://img.shields.io/badge/Release-v0.1.0-0EA5E9?style=for-the-badge&logo=semver&logoColor=white)](https://github.com/Mausam5055/sharedots/releases/tag/v0.1.0)
+[![CI / CD](https://img.shields.io/github/actions/workflow/status/Sharedots/SHAREDOTS/ci.yml?branch=main&label=CI%20%2F%20CD&style=for-the-badge&logo=github-actions&logoColor=white&color=059669)](https://github.com/Sharedots/SHAREDOTS/actions)
+[![Release v0.1.0](https://img.shields.io/badge/Release-v0.1.0-0EA5E9?style=for-the-badge&logo=semver&logoColor=white)](https://github.com/Sharedots/SHAREDOTS/releases/tag/v0.1.0)
 [![Live Web](https://img.shields.io/badge/Control_Plane-sharedots.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://sharedots.vercel.app/)
-[![GitHub Stars](https://img.shields.io/github/stars/Mausam5055/sharedots?style=for-the-badge&color=F59E0B&logo=github&logoColor=white)](https://github.com/Mausam5055/sharedots/stargazers)
+[![GitHub Stars](https://img.shields.io/github/stars/Sharedots/SHAREDOTS?style=for-the-badge&color=F59E0B&logo=github&logoColor=white)](https://github.com/Sharedots/SHAREDOTS/stargazers)
 
 [![Rust](https://img.shields.io/badge/Rust-1.75%2B_Tokio-CE422B?style=for-the-badge&logo=rust&logoColor=white)](crates/sharedots-daemon)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7_Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](tsconfig.base.json)
@@ -215,9 +215,9 @@ flowchart LR
 
 | Step | Standard Remote-Dots (`v1.5.3`) | RemoteDots AI Pro (`0.1.0-alpha.*`) |
 |:---:|:---|:---|
-| **1. Install Windows Host** | Run [`Remote-Dots-Setup.exe`](https://github.com/Mausam5055/sharedots/releases/download/remote-dots-v1.5.3/Remote-Dots-Setup.exe) (installs to `%LOCALAPPDATA%\Programs\Remote-Dots` + optional Windows Service) | Run [`RemoteDots-AI-Desktop-Setup.exe`](https://github.com/Mausam5055/sharedots/releases/download/remotedots-ai-desktop-v0.1.0-alpha.4/RemoteDots-AI-Desktop-Setup.exe) (or Beta) and wait until server status shows **Running** |
+| **1. Install Windows Host** | Run [`Remote-Dots-Setup.exe`](https://github.com/Sharedots/SHAREDOTS/releases/download/remote-dots-v1.5.3/Remote-Dots-Setup.exe) (installs to `%LOCALAPPDATA%\Programs\Remote-Dots` + optional Windows Service) | Run [`RemoteDots-AI-Desktop-Setup.exe`](https://github.com/Sharedots/SHAREDOTS/releases/download/remotedots-ai-desktop-v0.1.0-alpha.4/RemoteDots-AI-Desktop-Setup.exe) (or Beta) and wait until server status shows **Running** |
 | **2. Configure Auth / AI** | Set permanent access password or accept one-time session confirmation | Open Desktop **Settings** -> paste API key **OR** click **Start** beside `Claude` (`:3456`), `Gemini` (`:3457`), or `Codex` (`:3458`) CLI proxy |
-| **3. Install Android APK** | Sideload [`sharedots-remote-android.apk`](https://github.com/Mausam5055/sharedots/releases/download/remote-dots-v1.5.3/sharedots-remote-android.apk) (`io.sharedots.remote`) | Sideload [`remotedots-ai-mobile.apk`](https://github.com/Mausam5055/sharedots/releases/download/remotedots-ai-mobile-v0.1.0-alpha.3/remotedots-ai-mobile.apk) (`com.remotedots.ai.mobile`) |
+| **3. Install Android APK** | Sideload [`sharedots-remote-android.apk`](https://github.com/Sharedots/SHAREDOTS/releases/download/remote-dots-v1.5.3/sharedots-remote-android.apk) (`io.sharedots.remote`) | Sideload [`remotedots-ai-mobile.apk`](https://github.com/Sharedots/SHAREDOTS/releases/download/remotedots-ai-mobile-v0.1.0-alpha.3/remotedots-ai-mobile.apk) (`com.remotedots.ai.mobile`) |
 | **4. Pair & Operate** | Enter peer ID + password for 60fps direct touch/trackpad control | Scan Desktop **Home** QR (or **Temp QR**), toggle **SUB** mode if using CLI proxy, speak/type prompts or rotate to Landscape for Virtual Joystick |
 
 ### Track B — Full Distributed Compute Mesh from Source (Step-by-Step)
@@ -225,7 +225,7 @@ flowchart LR
 1. **Install Prerequisites & Clone with Git LFS:**
    ```bash
    git lfs install
-   git clone https://github.com/Mausam5055/sharedots.git
+   git clone https://github.com/Sharedots/SHAREDOTS.git
    cd sharedots
    ```
 2. **Build TypeScript Workspaces, Python SDK & Rust Worker Daemon:**
@@ -612,22 +612,22 @@ flowchart LR
 
 ## 📦 Compiled Releases & Binary Matrix (APK & EXE)
 
-All prebuilt Windows installers (`.exe`), portable archives (`.zip`), and signed Android builds (`.apk`) are stored via **Git LFS** inside [`compiled_apps/`](compiled_apps/README.md), mirrored to [`apps/web-frontend/public/downloads/`](apps/web-frontend/public/downloads/) for `/#download`, and published as versioned [**GitHub Releases**](https://github.com/Mausam5055/sharedots/releases).
+All prebuilt Windows installers (`.exe`), portable archives (`.zip`), and signed Android builds (`.apk`) are stored via **Git LFS** inside [`compiled_apps/`](compiled_apps/README.md), mirrored to [`apps/web-frontend/public/downloads/`](apps/web-frontend/public/downloads/) for `/#download`, and published as versioned [**GitHub Releases**](https://github.com/Sharedots/SHAREDOTS/releases).
 
 ### 1. Complete Release & Version Matrix
 
 | Product & Platform | Binary Filename | Version / Build | Package ID / Arch | Size | Direct GitHub Release |
 |:---|:---|:---|:---|---:|:---|
-| <img src="https://img.shields.io/badge/-Windows_x64-0078D4?logo=windows&logoColor=white&style=flat-square" height="20"/> **Remote-Dots Installer** | `Remote-Dots-Setup.exe` | `v1.5.3` | Windows `x64` SFX Installer | 31.37 MiB | [![Download](https://img.shields.io/badge/Download-v1.5.3_.exe-0F172A?style=flat-square&logo=github)](https://github.com/Mausam5055/sharedots/releases/download/remote-dots-v1.5.3/Remote-Dots-Setup.exe) |
-| <img src="https://img.shields.io/badge/-Windows_Portable-0078D4?logo=windows&logoColor=white&style=flat-square" height="20"/> **Remote-Dots Portable** | `sharedots-remote-win64.zip` | `v1.5.3` | Windows `x64` Portable ZIP | 31.11 MiB | [![Download](https://img.shields.io/badge/Download-v1.5.3_.zip-0F172A?style=flat-square&logo=github)](https://github.com/Mausam5055/sharedots/releases/download/remote-dots-v1.5.3/sharedots-remote-win64.zip) |
-| <img src="https://img.shields.io/badge/-Android_APK-3DDC84?logo=android&logoColor=black&style=flat-square" height="20"/> **Remote-Dots Mobile** | `sharedots-remote-android.apk` | `v1.5.3` (`code 71`) | `io.sharedots.remote` · `arm64-v8a` | 28.40 MiB | [![Download](https://img.shields.io/badge/Download-v1.5.3_.apk-16A34A?style=flat-square&logo=android&logoColor=white)](https://github.com/Mausam5055/sharedots/releases/download/remote-dots-v1.5.3/sharedots-remote-android.apk) |
-| <img src="https://img.shields.io/badge/-Tauri_2_NSIS-24C8DB?logo=tauri&logoColor=black&style=flat-square" height="20"/> **RemoteDots AI (Stable)** | `RemoteDots-AI-Desktop-Setup.exe` | `v0.1.0-alpha.4` | Windows `x64` NSIS | 47.04 MiB | [![Download](https://img.shields.io/badge/Download-alpha.4_.exe-7C3AED?style=flat-square&logo=github)](https://github.com/Mausam5055/sharedots/releases/download/remotedots-ai-desktop-v0.1.0-alpha.4/RemoteDots-AI-Desktop-Setup.exe) |
-| <img src="https://img.shields.io/badge/-Tauri_2_Beta-7C3AED?logo=tauri&logoColor=white&style=flat-square" height="20"/> **RemoteDots AI (Beta)** | `RemoteDots-AI-Desktop-Beta-Setup.exe` | `v0.1.0-alpha.4-beta` | Windows `x64` NSIS | 47.05 MiB | [![Download](https://img.shields.io/badge/Download-alpha.4--beta_.exe-6D28D9?style=flat-square&logo=github)](https://github.com/Mausam5055/sharedots/releases/download/remotedots-ai-desktop-v0.1.0-alpha.4/RemoteDots-AI-Desktop-Beta-Setup.exe) |
-| <img src="https://img.shields.io/badge/-Expo_Universal_APK-000020?logo=expo&logoColor=white&style=flat-square" height="20"/> **RemoteDots AI Mobile** | `remotedots-ai-mobile.apk` | `v0.1.0-alpha.3` (`code 1`) | `com.remotedots.ai.mobile` · 4-ABI | 164.39 MiB | [![Download](https://img.shields.io/badge/Download-alpha.3_.apk-7C3AED?style=flat-square&logo=android&logoColor=white)](https://github.com/Mausam5055/sharedots/releases/download/remotedots-ai-mobile-v0.1.0-alpha.3/remotedots-ai-mobile.apk) |
-| <img src="https://img.shields.io/badge/-Tauri_2_NSIS-24C8DB?logo=tauri&logoColor=black&style=flat-square" height="20"/> **Sharedots Desktop** | `Sharedots-Desktop-Setup.exe` | `v0.1.0` | `com.sharedots.desktop` · `x64` NSIS | 5.91 MiB | [![Download](https://img.shields.io/badge/Download-v0.1.0_.exe-059669?style=flat-square&logo=github)](https://github.com/Mausam5055/sharedots/releases/download/v0.1.0/Sharedots-Desktop-Setup.exe) |
-| <img src="https://img.shields.io/badge/-Rust_Daemon_CLI-CE422B?logo=rust&logoColor=white&style=flat-square" height="20"/> **Sharedots Daemon** | `sharedots-daemon-win64.zip` | `v0.1.0` | Windows `x64` Release Binary | 6.69 MiB | [![Download](https://img.shields.io/badge/Download-v0.1.0_.zip-CE422B?style=flat-square&logo=rust&logoColor=white)](https://github.com/Mausam5055/sharedots/releases/download/v0.1.0/sharedots-daemon-win64.zip) |
+| <img src="https://img.shields.io/badge/-Windows_x64-0078D4?logo=windows&logoColor=white&style=flat-square" height="20"/> **Remote-Dots Installer** | `Remote-Dots-Setup.exe` | `v1.5.3` | Windows `x64` SFX Installer | 31.37 MiB | [![Download](https://img.shields.io/badge/Download-v1.5.3_.exe-0F172A?style=flat-square&logo=github)](https://github.com/Sharedots/SHAREDOTS/releases/download/remote-dots-v1.5.3/Remote-Dots-Setup.exe) |
+| <img src="https://img.shields.io/badge/-Windows_Portable-0078D4?logo=windows&logoColor=white&style=flat-square" height="20"/> **Remote-Dots Portable** | `sharedots-remote-win64.zip` | `v1.5.3` | Windows `x64` Portable ZIP | 31.11 MiB | [![Download](https://img.shields.io/badge/Download-v1.5.3_.zip-0F172A?style=flat-square&logo=github)](https://github.com/Sharedots/SHAREDOTS/releases/download/remote-dots-v1.5.3/sharedots-remote-win64.zip) |
+| <img src="https://img.shields.io/badge/-Android_APK-3DDC84?logo=android&logoColor=black&style=flat-square" height="20"/> **Remote-Dots Mobile** | `sharedots-remote-android.apk` | `v1.5.3` (`code 71`) | `io.sharedots.remote` · `arm64-v8a` | 28.40 MiB | [![Download](https://img.shields.io/badge/Download-v1.5.3_.apk-16A34A?style=flat-square&logo=android&logoColor=white)](https://github.com/Sharedots/SHAREDOTS/releases/download/remote-dots-v1.5.3/sharedots-remote-android.apk) |
+| <img src="https://img.shields.io/badge/-Tauri_2_NSIS-24C8DB?logo=tauri&logoColor=black&style=flat-square" height="20"/> **RemoteDots AI (Stable)** | `RemoteDots-AI-Desktop-Setup.exe` | `v0.1.0-alpha.4` | Windows `x64` NSIS | 47.04 MiB | [![Download](https://img.shields.io/badge/Download-alpha.4_.exe-7C3AED?style=flat-square&logo=github)](https://github.com/Sharedots/SHAREDOTS/releases/download/remotedots-ai-desktop-v0.1.0-alpha.4/RemoteDots-AI-Desktop-Setup.exe) |
+| <img src="https://img.shields.io/badge/-Tauri_2_Beta-7C3AED?logo=tauri&logoColor=white&style=flat-square" height="20"/> **RemoteDots AI (Beta)** | `RemoteDots-AI-Desktop-Beta-Setup.exe` | `v0.1.0-alpha.4-beta` | Windows `x64` NSIS | 47.05 MiB | [![Download](https://img.shields.io/badge/Download-alpha.4--beta_.exe-6D28D9?style=flat-square&logo=github)](https://github.com/Sharedots/SHAREDOTS/releases/download/remotedots-ai-desktop-v0.1.0-alpha.4/RemoteDots-AI-Desktop-Beta-Setup.exe) |
+| <img src="https://img.shields.io/badge/-Expo_Universal_APK-000020?logo=expo&logoColor=white&style=flat-square" height="20"/> **RemoteDots AI Mobile** | `remotedots-ai-mobile.apk` | `v0.1.0-alpha.3` (`code 1`) | `com.remotedots.ai.mobile` · 4-ABI | 164.39 MiB | [![Download](https://img.shields.io/badge/Download-alpha.3_.apk-7C3AED?style=flat-square&logo=android&logoColor=white)](https://github.com/Sharedots/SHAREDOTS/releases/download/remotedots-ai-mobile-v0.1.0-alpha.3/remotedots-ai-mobile.apk) |
+| <img src="https://img.shields.io/badge/-Tauri_2_NSIS-24C8DB?logo=tauri&logoColor=black&style=flat-square" height="20"/> **Sharedots Desktop** | `Sharedots-Desktop-Setup.exe` | `v0.1.0` | `com.sharedots.desktop` · `x64` NSIS | 5.91 MiB | [![Download](https://img.shields.io/badge/Download-v0.1.0_.exe-059669?style=flat-square&logo=github)](https://github.com/Sharedots/SHAREDOTS/releases/download/v0.1.0/Sharedots-Desktop-Setup.exe) |
+| <img src="https://img.shields.io/badge/-Rust_Daemon_CLI-CE422B?logo=rust&logoColor=white&style=flat-square" height="20"/> **Sharedots Daemon** | `sharedots-daemon-win64.zip` | `v0.1.0` | Windows `x64` Release Binary | 6.69 MiB | [![Download](https://img.shields.io/badge/Download-v0.1.0_.zip-CE422B?style=flat-square&logo=rust&logoColor=white)](https://github.com/Sharedots/SHAREDOTS/releases/download/v0.1.0/sharedots-daemon-win64.zip) |
 
-> **Unified Platform Release:** All 8 binaries plus [`SHA256SUMS.txt`](compiled_apps/SHA256SUMS.txt) are also bundled in the latest release [**`v0.1.0`**](https://github.com/Mausam5055/sharedots/releases/tag/v0.1.0).
+> **Unified Platform Release:** All 8 binaries plus [`SHA256SUMS.txt`](compiled_apps/SHA256SUMS.txt) are also bundled in the latest release [**`v0.1.0`**](https://github.com/Sharedots/SHAREDOTS/releases/tag/v0.1.0).
 
 ### 2. Cryptographic Verification (`SHA-256`) & Web Download Overrides
 
@@ -1107,7 +1107,7 @@ flowchart LR
 ```bash
 # 1. Clone (with Git LFS for compiled_apps/) & install workspace dependencies
 git lfs install
-git clone https://github.com/Mausam5055/sharedots.git && cd sharedots
+git clone https://github.com/Sharedots/SHAREDOTS.git && cd sharedots
 pnpm install && pnpm -r build
 pip install numpy cloudpickle
 cargo build --release --manifest-path Cargo.toml
@@ -1645,11 +1645,11 @@ Baseline hardware & toolchain verification recorded in [`docs/14_VERIFICATION.md
 
 <sub>Licensed under the <a href="LICENSE">Apache License 2.0</a> — 2026 Sharedots Contributors</sub><br/>
 <sub>
-  <a href="https://github.com/Mausam5055/sharedots">Repository</a> ·
-  <a href="https://github.com/Mausam5055/sharedots/releases">Releases (APK &amp; EXE)</a> ·
+  <a href="https://github.com/Sharedots/SHAREDOTS">Repository</a> ·
+  <a href="https://github.com/Sharedots/SHAREDOTS/releases">Releases (APK &amp; EXE)</a> ·
   <a href="https://sharedots.vercel.app/">Live Web Control Plane</a> ·
-  <a href="https://github.com/Mausam5055/sharedots/issues">Issues</a> ·
-  <a href="https://github.com/Mausam5055/sharedots/discussions">Discussions</a>
+  <a href="https://github.com/Sharedots/SHAREDOTS/issues">Issues</a> ·
+  <a href="https://github.com/Sharedots/SHAREDOTS/discussions">Discussions</a>
 </sub>
 
 </div>

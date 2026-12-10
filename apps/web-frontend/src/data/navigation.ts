@@ -184,7 +184,7 @@ export const MEGA_MENUS: Record<string, MegaPanelData> = {
       tag: 'OPEN SOURCE',
       title: 'Sharedots Monorepo',
       desc: 'Built with Rust, TypeScript, Python, Wasmtime, SQLite & Next.js under Apache-2.0.',
-      href: 'https://github.com/Mausam5055/sharedots',
+      href: 'https://github.com/Sharedots/SHAREDOTS',
       cta: 'View on GitHub →',
       variant: 'resources'
     }

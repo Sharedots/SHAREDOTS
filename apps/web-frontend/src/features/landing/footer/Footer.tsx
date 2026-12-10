@@ -193,7 +193,7 @@ export default function Footer() {
                   </svg>
                 </a>
                 <a
-                  href="https://github.com/Mausam5055/sharedots"
+                  href="https://github.com/Sharedots/SHAREDOTS"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.socialBtn}

@@ -16,8 +16,8 @@ export const APP_ROUTES = {
 } as const;
 
 export const EXTERNAL_ROUTES = {
-  githubRepo: "https://github.com/Mausam5055/sharedots",
-  githubStarsApi: "https://api.github.com/repos/Mausam5055/sharedots",
+  githubRepo: "https://github.com/Sharedots/SHAREDOTS",
+  githubStarsApi: "https://api.github.com/repos/Sharedots/SHAREDOTS",
 } as const;
 
 export const PROTECTED_ACCOUNT_ROUTES = [
