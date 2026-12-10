@@ -5,10 +5,13 @@ import {
   checkCoordinatorHealth,
   computeHmacSignature,
   createCoordinatorRoom,
+  formatBytes,
   formatOfflineError,
+  getArtifactDownloadUrl,
   listRoomWorkers,
   sha256Hex,
   submitWorkspaceJob,
+  uploadWorkspaceArtifact,
 } from "./coordinator";
 
 describe("coordinator crypto & helpers", () => {
@@ -181,6 +184,132 @@ describe("coordinator HTTP client (mocked)", () => {
     const res = await cancelWorkspaceJob("http://127.0.0.1:4000", "room-42", "sec-123", "job-99");
     expect(res.status).toBe("cancelled");
     expect(fetchMock.mock.calls[0]?.[0]).toContain("/api/jobs/job-99/cancel");
+  });
+
+  it("formats byte sizes and builds artifact download URLs", () => {
+    expect(formatBytes(0)).toBe("0 B");
+    expect(formatBytes(512)).toBe("512 B");
+    expect(formatBytes(1536)).toBe("1.5 KB");
+    expect(formatBytes(12 * 1024 * 1024)).toBe("12 MB");
+    expect(getArtifactDownloadUrl("http://127.0.0.1:4000/", "art-123")).toBe(
+      "http://127.0.0.1:4000/api/artifacts/art-123",
+    );
+  });
+
+  it("uses chunked upload when artifact exceeds threshold", async () => {
+    const progressMessages: string[] = [];
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/api/artifacts/init")) {
+        return new Response(JSON.stringify({ artifactId: "art-chunked-1" }), { status: 201 });
+      }
+      if (url.includes("/api/artifacts/art-chunked-1/chunks/")) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      if (url.endsWith("/api/artifacts/art-chunked-1/finalize")) {
+        return new Response(
+          JSON.stringify({
+            artifactId: "art-chunked-1",
+            filename: "dataset.zip",
+            sizeBytes: 10,
+            sha256: "abc",
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+
+    const payload = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    const ref = await uploadWorkspaceArtifact({
+      coordinatorUrl: "http://127.0.0.1:4000",
+      roomId: "room-42",
+      token: "sec-123",
+      filename: "dataset.zip",
+      bytes: payload,
+      chunkThresholdBytes: 4,
+      chunkSizeBytes: 4,
+      onProgress: (m) => progressMessages.push(m),
+    });
+
+    expect(ref.artifactId).toBe("art-chunked-1");
+    expect(progressMessages).toHaveLength(3);
+    expect(fetchMock.mock.calls.map((c) => String(c[0]))).toEqual([
+      "http://127.0.0.1:4000/api/artifacts/init",
+      "http://127.0.0.1:4000/api/artifacts/art-chunked-1/chunks/0",
+      "http://127.0.0.1:4000/api/artifacts/art-chunked-1/chunks/1",
+      "http://127.0.0.1:4000/api/artifacts/art-chunked-1/chunks/2",
+      "http://127.0.0.1:4000/api/artifacts/art-chunked-1/finalize",
+    ]);
+  });
+
+  it("uploads attached datasets alongside the script and wires them into task inputs", async () => {
+    interface SubmittedPayload {
+      spec: {
+        sharedArtifacts: Array<{ filename: string }>;
+        tasks: Array<{ inputs: Array<{ filename: string }> }>;
+      };
+    }
+    let submittedBody: SubmittedPayload | undefined;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.includes("/api/artifacts/upload")) {
+        const parsed = new URL(url);
+        const fname = parsed.searchParams.get("filename") || "file.bin";
+        return new Response(
+          JSON.stringify({ artifactId: `art-${fname}`, filename: fname, sizeBytes: 16, sha256: "deadbeef" }),
+          { status: 201 },
+        );
+      }
+      if (url.endsWith("/api/jobs")) {
+        submittedBody = JSON.parse(String(init?.body || "{}")) as SubmittedPayload;
+        return new Response(
+          JSON.stringify({
+            jobId: "job-ds-1",
+            name: "desktop-ml_dataset_train",
+            status: "queued",
+            runtime: "python",
+            totalTasks: 2,
+            completedTasks: 0,
+            failedTasks: 0,
+          }),
+          { status: 201 },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+
+    const job = await submitWorkspaceJob({
+      coordinatorUrl: "http://127.0.0.1:4000",
+      roomId: "room-42",
+      token: "sec-123",
+      filename: "ml_dataset_train.py",
+      code: "print('train')",
+      runtime: "python",
+      partitions: 2,
+      cpuLimitPct: 75,
+      memLimitGb: 8,
+      gpuEnabled: true,
+      datasets: [
+        {
+          name: "images_seg.zip",
+          sizeBytes: 5,
+          bytes: new Uint8Array([80, 75, 3, 4, 0]),
+        },
+      ],
+    });
+
+    expect(job.jobId).toBe("job-ds-1");
+    expect(submittedBody).toBeDefined();
+    const spec = submittedBody!.spec;
+    expect(spec.sharedArtifacts.map((a) => a.filename)).toEqual([
+      "ml_dataset_train.py",
+      "images_seg.zip",
+    ]);
+    expect(spec.tasks[0]?.inputs.map((a) => a.filename)).toEqual([
+      "ml_dataset_train.py",
+      "images_seg.zip",
+    ]);
   });
 });
 

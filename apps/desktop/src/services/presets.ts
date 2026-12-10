@@ -99,4 +99,50 @@ with open(f"output_task_{args.partition}.json", "w") as f:
     json.dump({"partition": args.partition, "checksum": checksum, "elapsed_ms": elapsed_ms}, f)
 `,
   },
+  {
+    id: "dataset_ml_train",
+    filename: "ml_dataset_train.py",
+    title: "Dataset / Image ML",
+    description: "Shard attached datasets (.zip images, .csv, .npy) across room workers",
+    runtime: "python",
+    defaultPartitions: 2,
+    code: `import argparse
+import glob
+import json
+import os
+import zipfile
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--partition", type=int, default=0)
+parser.add_argument("--partitions", type=int, default=2)
+args, _ = parser.parse_known_args()
+
+input_root = "inputs"
+extracted_root = os.path.join(input_root, "_extracted")
+if os.path.isdir(input_root):
+    for name in sorted(os.listdir(input_root)):
+        if name.lower().endswith(".zip"):
+            os.makedirs(extracted_root, exist_ok=True)
+            with zipfile.ZipFile(os.path.join(input_root, name), "r") as zf:
+                zf.extractall(extracted_root)
+
+all_files = sorted(
+    p for p in glob.glob(os.path.join(input_root, "**", "*"), recursive=True)
+    if os.path.isfile(p) and not p.lower().endswith(".zip")
+)
+shard_files = [p for idx, p in enumerate(all_files) if idx % args.partitions == args.partition]
+total_bytes = sum(os.path.getsize(p) for p in shard_files)
+
+print(f"[ml-shard {args.partition}/{args.partitions}] {len(shard_files)}/{len(all_files)} files ({total_bytes} bytes)")
+with open(f"output_task_{args.partition}.json", "w") as f:
+    json.dump({
+        "partition": args.partition,
+        "partitions": args.partitions,
+        "total_dataset_files": len(all_files),
+        "shard_file_count": len(shard_files),
+        "shard_bytes": total_bytes,
+        "sample_files": shard_files[:10],
+    }, f)
+`,
+  },
 ];

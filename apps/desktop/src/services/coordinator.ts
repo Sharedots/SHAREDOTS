@@ -9,7 +9,23 @@ const COORDINATOR_ROUTES = {
   jobCancel: (jobId: string) => `/api/jobs/${encodeURIComponent(jobId)}/cancel`,
   jobLogs: (jobId: string) => `/api/jobs/${encodeURIComponent(jobId)}/logs`,
   ARTIFACTS_UPLOAD: "/api/artifacts/upload",
+  ARTIFACTS_INIT: "/api/artifacts/init",
+  artifactChunk: (artifactId: string, idx: number) =>
+    `/api/artifacts/${encodeURIComponent(artifactId)}/chunks/${idx}`,
+  artifactFinalize: (artifactId: string) =>
+    `/api/artifacts/${encodeURIComponent(artifactId)}/finalize`,
+  artifactDownload: (artifactId: string) =>
+    `/api/artifacts/${encodeURIComponent(artifactId)}`,
 } as const;
+
+export const CHUNKED_UPLOAD_THRESHOLD_BYTES = 4 * 1024 * 1024;
+export const UPLOAD_CHUNK_SIZE_BYTES = 2 * 1024 * 1024;
+
+export interface AttachedDatasetFile {
+  name: string;
+  sizeBytes: number;
+  bytes: Uint8Array;
+}
 
 export interface CoordinatorHealth {
   online: boolean;
@@ -251,6 +267,154 @@ export async function listRoomWorkers(
   });
 }
 
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  let value = bytes;
+  let idx = 0;
+  while (value >= 1024 && idx < units.length - 1) {
+    value /= 1024;
+    idx += 1;
+  }
+  return `${value >= 10 || idx === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[idx]}`;
+}
+
+export function getArtifactDownloadUrl(coordinatorUrl: string, artifactId: string): string {
+  return `${normalizeCoordinatorUrl(coordinatorUrl)}${COORDINATOR_ROUTES.artifactDownload(artifactId)}`;
+}
+
+export async function uploadWorkspaceArtifact(params: {
+  coordinatorUrl: string;
+  roomId: string;
+  token: string;
+  filename: string;
+  bytes: Uint8Array;
+  shared?: boolean;
+  chunkThresholdBytes?: number;
+  chunkSizeBytes?: number;
+  onProgress?: (msg: string) => void;
+}): Promise<Record<string, unknown>> {
+  const base = normalizeCoordinatorUrl(params.coordinatorUrl);
+  const sha256 = await sha256Hex(params.bytes);
+  const threshold = params.chunkThresholdBytes ?? CHUNKED_UPLOAD_THRESHOLD_BYTES;
+  const chunkSize = params.chunkSizeBytes ?? UPLOAD_CHUNK_SIZE_BYTES;
+
+  if (params.bytes.byteLength <= threshold) {
+    const uploadPath = COORDINATOR_ROUTES.ARTIFACTS_UPLOAD;
+    const qs = new URLSearchParams({
+      filename: params.filename,
+      shared: String(params.shared ?? true),
+    });
+
+    let uploadRes: Response;
+    try {
+      uploadRes = await fetch(`${base}${uploadPath}?${qs.toString()}`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/octet-stream",
+          "x-sha256": sha256,
+          ...(await buildRoomAuthHeaders(params.roomId, params.token, "POST", uploadPath)),
+        },
+        body: new Uint8Array(params.bytes),
+      });
+    } catch (err) {
+      throw new Error(formatOfflineError(base, err));
+    }
+
+    if (!uploadRes.ok) {
+      throw new Error(
+        `Artifact upload failed for ${params.filename} (HTTP ${uploadRes.status}): ${await uploadRes.text()}`,
+      );
+    }
+    return (await uploadRes.json()) as Record<string, unknown>;
+  }
+
+  // Large dataset / archive: use chunked upload protocol
+  const initPath = COORDINATOR_ROUTES.ARTIFACTS_INIT;
+  let initRes: Response;
+  try {
+    initRes = await fetch(`${base}${initPath}`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(await buildRoomAuthHeaders(params.roomId, params.token, "POST", initPath)),
+      },
+      body: JSON.stringify({
+        filename: params.filename,
+        sizeBytes: params.bytes.byteLength,
+        sha256,
+      }),
+    });
+  } catch (err) {
+    throw new Error(formatOfflineError(base, err));
+  }
+
+  if (!initRes.ok) {
+    throw new Error(
+      `Chunked upload init failed for ${params.filename} (HTTP ${initRes.status}): ${await initRes.text()}`,
+    );
+  }
+
+  const initBody = (await initRes.json()) as { artifactId: string };
+  const artifactId = initBody.artifactId;
+  const totalChunks = Math.max(1, Math.ceil(params.bytes.byteLength / chunkSize));
+
+  for (let idx = 0; idx < totalChunks; idx += 1) {
+    const start = idx * chunkSize;
+    const end = Math.min(params.bytes.byteLength, start + chunkSize);
+    const slice = params.bytes.subarray(start, end);
+    const chunkSha = await sha256Hex(slice);
+    const chunkPath = COORDINATOR_ROUTES.artifactChunk(artifactId, idx);
+
+    params.onProgress?.(
+      `Uploading ${params.filename} chunk ${idx + 1}/${totalChunks} (${formatBytes(end - start)})...`,
+    );
+
+    let chunkRes: Response;
+    try {
+      chunkRes = await fetch(`${base}${chunkPath}`, {
+        method: "PUT",
+        headers: {
+          "content-type": "application/octet-stream",
+          "x-chunk-sha256": chunkSha,
+          ...(await buildRoomAuthHeaders(params.roomId, params.token, "PUT", chunkPath)),
+        },
+        body: new Uint8Array(slice),
+      });
+    } catch (err) {
+      throw new Error(formatOfflineError(base, err));
+    }
+
+    if (!chunkRes.ok) {
+      throw new Error(
+        `Chunk ${idx + 1}/${totalChunks} failed for ${params.filename} (HTTP ${chunkRes.status})`,
+      );
+    }
+  }
+
+  const finalizePath = COORDINATOR_ROUTES.artifactFinalize(artifactId);
+  let finRes: Response;
+  try {
+    finRes = await fetch(`${base}${finalizePath}`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(await buildRoomAuthHeaders(params.roomId, params.token, "POST", finalizePath)),
+      },
+      body: JSON.stringify({ totalChunks, sha256 }),
+    });
+  } catch (err) {
+    throw new Error(formatOfflineError(base, err));
+  }
+
+  if (!finRes.ok) {
+    throw new Error(
+      `Finalize failed for ${params.filename} (HTTP ${finRes.status}): ${await finRes.text()}`,
+    );
+  }
+  return (await finRes.json()) as Record<string, unknown>;
+}
+
 export async function submitWorkspaceJob(params: {
   coordinatorUrl: string;
   roomId: string;
@@ -262,37 +426,37 @@ export async function submitWorkspaceJob(params: {
   cpuLimitPct: number;
   memLimitGb: number;
   gpuEnabled: boolean;
+  datasets?: AttachedDatasetFile[];
+  onProgress?: (msg: string) => void;
 }): Promise<JobStatusDetail> {
   const base = normalizeCoordinatorUrl(params.coordinatorUrl);
-  const bytes = new TextEncoder().encode(params.code);
-  const sha256 = await sha256Hex(bytes);
-
-  const uploadPath = COORDINATOR_ROUTES.ARTIFACTS_UPLOAD;
-  const qs = new URLSearchParams({
+  const scriptBytes = new TextEncoder().encode(params.code);
+  const scriptArtifact = await uploadWorkspaceArtifact({
+    coordinatorUrl: base,
+    roomId: params.roomId,
+    token: params.token,
     filename: params.filename,
-    shared: "true",
+    bytes: scriptBytes,
+    shared: true,
+    onProgress: params.onProgress,
   });
 
-  let uploadRes: Response;
-  try {
-    uploadRes = await fetch(`${base}${uploadPath}?${qs.toString()}`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/octet-stream",
-        "x-sha256": sha256,
-        ...(await buildRoomAuthHeaders(params.roomId, params.token, "POST", uploadPath)),
-      },
-      body: bytes,
+  const datasetArtifacts: Array<Record<string, unknown>> = [];
+  for (const ds of params.datasets ?? []) {
+    params.onProgress?.(`Uploading dataset ${ds.name} (${formatBytes(ds.sizeBytes)})...`);
+    const dsArtifact = await uploadWorkspaceArtifact({
+      coordinatorUrl: base,
+      roomId: params.roomId,
+      token: params.token,
+      filename: ds.name,
+      bytes: ds.bytes,
+      shared: true,
+      onProgress: params.onProgress,
     });
-  } catch (err) {
-    throw new Error(formatOfflineError(base, err));
+    datasetArtifacts.push(dsArtifact);
   }
 
-  if (!uploadRes.ok) {
-    throw new Error(`Script upload failed (HTTP ${uploadRes.status}): ${await uploadRes.text()}`);
-  }
-  const artifact = (await uploadRes.json()) as Record<string, unknown>;
-
+  const allInputs = [scriptArtifact, ...datasetArtifacts];
   const partitions = Math.max(1, Math.min(32, Math.round(params.partitions)));
   const scriptBase = params.filename.replace(/\.[^.]+$/, "");
   const tasks = Array.from({ length: partitions }, (_, i) => ({
@@ -301,7 +465,7 @@ export async function submitWorkspaceJob(params: {
     entrypoint: params.filename,
     args: ["--partition", String(i), "--partitions", String(partitions)],
     env: {},
-    inputs: [artifact],
+    inputs: allInputs,
     outputFilename: `output_task_${i}.json`,
     metadata: { partition: i, partitions },
   }));
@@ -323,7 +487,7 @@ export async function submitWorkspaceJob(params: {
     timeoutSec: 300,
     retry: { maxAttempts: 2 },
     priority: 60,
-    sharedArtifacts: [artifact],
+    sharedArtifacts: allInputs,
     tasks,
     aggregation: {
       type: "collect-json",
