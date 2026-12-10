@@ -146,15 +146,15 @@ export default function HowItWorks() {
               </li>
             </ul>
             <div className="hiw-cta-row">
-              <Link href={APP_ROUTES.signup} className="btn btn-primary btn-md">
+              <Link href={APP_ROUTES.dashboard} className="btn btn-primary btn-md">
                 <span className="btn-text-wrapper">
-                  <span className="btn-text">Start building →</span>
-                  <span className="btn-text-clone">Start building →</span>
+                  <span className="btn-text">Open Dashboard →</span>
+                  <span className="btn-text-clone">Open Dashboard →</span>
                 </span>
               </Link>
-              <a href="#download" className="btn btn-secondary btn-md">
-                Download Remote-Dots ↗
-              </a>
+              <Link href={APP_ROUTES.howItWorks} className="btn btn-secondary btn-md">
+                Remote Suite ↗
+              </Link>
             </div>
           </div>
         </div>

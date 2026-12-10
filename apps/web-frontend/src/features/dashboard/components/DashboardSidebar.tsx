@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CircuitLogoSvg } from "@/components/logo";
-import LogoutDialog from "@/features/account/components/_common/LogoutDialog";
 import { DoodleAvatar } from "@/components/DoodleAvatar";
 import { useAuthContext } from "@/context/auth-provider";
 import { clearJudgeModeCookie } from "@/lib/demo-profile";
@@ -458,34 +457,8 @@ export function DashboardSidebar({
             </button>
           )}
 
-          {user ? (
-            <button
-              type="button"
-              onClick={() => {
-                closeMobile();
-                setLogoutOpen(true);
-              }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold text-[#9CA3AF] hover:bg-rose-500/15 hover:text-rose-400 transition-all cursor-pointer"
-            >
-              <LogOut className="h-4 w-4" />
-              <span>Log out</span>
-            </button>
-          ) : (
-            <Link
-              href={APP_ROUTES.login}
-              onClick={() => {
-                clearJudgeModeCookie();
-                closeMobile();
-              }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold text-[#B9F046] hover:bg-[#B9F046]/15 transition-all cursor-pointer"
-            >
-              <LogIn className="h-4 w-4" />
-              <span>Sign in</span>
-            </Link>
-          )}
         </div>
       </aside>
-      <LogoutDialog isOpen={logoutOpen} setIsOpen={setLogoutOpen} />
 
       {/* Column 2: Server List Rail (hidden on Notebook IDE or <lg screens) */}
       {sidebarNav !== "workspace" && (

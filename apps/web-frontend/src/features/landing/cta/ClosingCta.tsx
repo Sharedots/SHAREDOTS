@@ -22,16 +22,16 @@ export default function ClosingCta() {
 
           <div className="flex flex-wrap items-center justify-center gap-4 relative z-10">
             <Link
-              href={APP_ROUTES.signup}
+              href={APP_ROUTES.dashboard}
               className="inline-flex items-center justify-center h-[48px] px-[32px] rounded-full bg-white text-black font-semibold text-[15px] hover:bg-neutral-100 hover:scale-105 transition-all shadow-xl"
             >
-              Start building for free
+              Open Dashboard
             </Link>
             <Link
-              href="#download"
+              href={APP_ROUTES.howItWorks}
               className="inline-flex items-center justify-center h-[48px] px-[26px] rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white font-medium text-[15px] transition-all"
             >
-              Download Remote-Dots
+              Remote Suite
             </Link>
           </div>
         </div>

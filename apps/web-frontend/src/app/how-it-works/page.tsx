@@ -8,6 +8,7 @@ import SmoothScroll from "@/features/landing/SmoothScroll";
 import Navbar from "@/features/landing/navbar/Navbar";
 import Footer from "@/features/landing/footer/Footer";
 import { SectionWavyCanvas } from "@/features/landing/download/RemoteDotsAIHowItWorks";
+import DownloadSection from "@/features/landing/download/DownloadSection";
 import RemoteDotsAnimatedExplainer from "@/features/landing/how-it-works/RemoteDotsAnimatedExplainer";
 import ConnectivitySection from "@/features/landing/how-it-works/ConnectivitySection";
 import FeaturesSection from "@/features/landing/how-it-works/FeaturesSection";
@@ -39,7 +40,7 @@ export default function HowItWorksPage() {
         {/* Back breadcrumb & Launch CTA */}
         <div className="relative z-10 mx-auto max-w-[1280px] px-6 md:px-10 mb-2 flex items-center justify-between gap-4">
           <Link
-            href="/#remote-ai-how-it-works"
+            href="/"
             className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-[#C4B5FD] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -47,7 +48,7 @@ export default function HowItWorksPage() {
           </Link>
 
           <Link
-            href="/#download"
+            href="#download"
             className="inline-flex items-center gap-2 rounded-full border border-[#8B5CF6]/45 bg-[#6D28D9]/30 px-4 py-1.5 text-xs font-medium text-[#DDD6FE] hover:bg-[#7C3AED]/45 hover:text-white transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
@@ -75,7 +76,7 @@ export default function HowItWorksPage() {
               for Windows and Android.
             </p>
             <Link
-              href="/#download"
+              href="#download"
               className="inline-flex items-center gap-2 rounded-xl bg-[#6D28D9] hover:bg-[#7C3AED] border border-[#A78BFA]/45 px-6 py-3 text-sm font-medium text-white transition-colors"
             >
               <Download className="w-4 h-4" />
@@ -83,6 +84,8 @@ export default function HowItWorksPage() {
             </Link>
           </div>
         </section>
+
+        <DownloadSection />
       </main>
 
       <Footer />

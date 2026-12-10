@@ -187,7 +187,7 @@ export function SettingsPanel({
         </div>
 
         <div className="flex items-center gap-2">
-          {onOpenAccount ? (
+          {onOpenAccount && (
             <button
               type="button"
               onClick={onOpenAccount}
@@ -196,14 +196,6 @@ export function SettingsPanel({
               <KeyRound className="h-3.5 w-3.5" />
               Account Security
             </button>
-          ) : (
-            <Link
-              href={APP_ROUTES.account}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#344054] hover:bg-[#F9FAFB] transition whitespace-nowrap"
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              Account Security
-            </Link>
           )}
           <button
             type="button"

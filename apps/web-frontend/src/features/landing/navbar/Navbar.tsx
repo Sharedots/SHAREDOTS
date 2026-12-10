@@ -4,39 +4,41 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import useAuth from "@/hooks/use-auth";
 import { CircuitLogoSvg } from "@/components/logo";
 import { GitHubStarsButton } from "@/components/GitHubStarsButton";
 import { APP_ROUTES } from "@/lib/routes";
 
 const NAV_ITEMS = [
-  { hash: "#hiwSection", label: "How It Works" },
-  { hash: "#features", label: "Features" },
-  { hash: "#platform", label: "Platform" },
-  { hash: "#download", label: "Download" },
-  { hash: "#footer", label: "Contact" },
+  { href: "#hiwSection", label: "How It Works", isHash: true },
+  { href: "#features", label: "Features", isHash: true },
+  { href: "#platform", label: "Platform", isHash: true },
+  { href: APP_ROUTES.howItWorks, label: "Remote Suite", isHash: false },
+  { href: "#footer", label: "Contact", isHash: true },
 ] as const;
 
 const ROUTE_NAV_LINKS = [
-  { href: APP_ROUTES.howItWorks, label: "RemoteDots AI Guide" },
+  { href: APP_ROUTES.howItWorks, label: "Remote-Dots & AI" },
   { href: APP_ROUTES.animatedExplainer, label: "Animated Explainer" },
 ] as const;
 
 export default function Navbar() {
-  const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const { data } = useAuth();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
     setPendingHref(null);
   }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -47,18 +49,29 @@ export default function Navbar() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
-  const isAuthenticated = mounted && Boolean(data?.data?.user);
   const isHome = pathname === APP_ROUTES.home;
-  const routeForHash = (hash: string) => (isHome ? hash : `${APP_ROUTES.home}${hash}`);
+  const resolveHref = (href: string, isHash: boolean) =>
+    isHash ? (isHome ? href : `${APP_ROUTES.home}${href}`) : href;
 
   return (
-    <header className={`site-nav${mobileOpen ? " is-mobile-open" : ""}`} data-nav-shell="">
+    <header
+      className={`site-nav transition-all duration-300${mobileOpen ? " is-mobile-open" : ""}${
+        scrolled ? " backdrop-blur-xl bg-black/75 shadow-[0_8px_32px_rgba(0,0,0,0.45)]" : ""
+      }`}
+      data-nav-shell=""
+    >
       <nav className="navbar" aria-label="Main">
         <div className="navbar-inner">
-          <Link href={APP_ROUTES.home} className="navbar-logo" aria-label="Sharedots">
+          <Link
+            href={APP_ROUTES.home}
+            className="navbar-logo group transition-transform duration-200 hover:scale-[1.02]"
+            aria-label="Sharedots"
+          >
             <span className="navbar-logo-wordmark">
               <span className="inline-flex items-center gap-2.5 leading-none">
-                <CircuitLogoSvg size="30px" />
+                <span className="transition-transform duration-300 group-hover:rotate-6">
+                  <CircuitLogoSvg size="30px" />
+                </span>
                 <span className="font-bold text-lg leading-none tracking-wider text-white translate-y-[1px]">
                   Sharedots
                 </span>
@@ -67,75 +80,57 @@ export default function Navbar() {
             <CircuitLogoSvg size="30px" className="navbar-logo-symbol" />
           </Link>
 
-          <div className="navbar-links">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.hash}
-                href={routeForHash(item.hash)}
-                className="navbar-link"
-              >
-                {item.label}
-              </Link>
-            ))}
+          <div
+            className="navbar-links"
+            onMouseLeave={() => setHoveredNav(null)}
+          >
+            {NAV_ITEMS.map((item) => {
+              const target = resolveHref(item.href, item.isHash);
+              const isActive = !item.isHash && pathname === item.href;
+              const isHighlighted = hoveredNav === item.href || isActive;
+              return (
+                <Link
+                  key={item.href}
+                  href={target}
+                  onMouseEnter={() => setHoveredNav(item.href)}
+                  className={`navbar-link relative px-3 py-1.5 rounded-full transition-all duration-200 ${
+                    isActive
+                      ? "text-[#C4B5FD] bg-white/10"
+                      : "hover:text-white"
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none absolute inset-0 rounded-full bg-white/[0.08] border border-white/10 transition-all duration-200 ${
+                      isHighlighted ? "opacity-100 scale-100" : "opacity-0 scale-95"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span className="relative z-10">{item.label}</span>
+                </Link>
+              );
+            })}
           </div>
 
           <div className="navbar-actions">
             <GitHubStarsButton variant="navbar" />
-            {isAuthenticated ? (
-              <>
-                <Link href={APP_ROUTES.account} className="btn btn-secondary btn-sm navbar-cta-demo">
-                  <span className="btn-text-wrapper">
-                    <span className="btn-text">Account</span>
-                    <span className="btn-text-clone">Account</span>
-                  </span>
-                </Link>
-                <Link href={APP_ROUTES.dashboard} className="btn btn-primary btn-sm navbar-cta-signup">
-                  <span className="btn-text-wrapper">
-                    <span className="btn-text">Dashboard</span>
-                    <span className="btn-text-clone">Dashboard</span>
-                  </span>
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  href={APP_ROUTES.login}
-                  onClick={() => setPendingHref(APP_ROUTES.login)}
-                  aria-busy={pendingHref === APP_ROUTES.login}
-                  className="btn btn-secondary btn-sm navbar-cta-demo"
-                >
-                  {pendingHref === APP_ROUTES.login ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Loading...</span>
-                    </span>
-                  ) : (
-                    <span className="btn-text-wrapper">
-                      <span className="btn-text">Log in</span>
-                      <span className="btn-text-clone">Log in</span>
-                    </span>
-                  )}
-                </Link>
-                <Link
-                  href={APP_ROUTES.signup}
-                  onClick={() => setPendingHref(APP_ROUTES.signup)}
-                  aria-busy={pendingHref === APP_ROUTES.signup}
-                  className="btn btn-primary btn-sm navbar-cta-signup"
-                >
-                  {pendingHref === APP_ROUTES.signup ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Loading...</span>
-                    </span>
-                  ) : (
-                    <span className="btn-text-wrapper">
-                      <span className="btn-text">Sign up</span>
-                      <span className="btn-text-clone">Sign up</span>
-                    </span>
-                  )}
-                </Link>
-              </>
-            )}
+            <Link
+              href={APP_ROUTES.dashboard}
+              onClick={() => setPendingHref(APP_ROUTES.dashboard)}
+              aria-busy={pendingHref === APP_ROUTES.dashboard}
+              className="btn btn-primary btn-sm navbar-cta-signup transition-transform duration-200 hover:scale-[1.03]"
+            >
+              {pendingHref === APP_ROUTES.dashboard ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Opening...</span>
+                </span>
+              ) : (
+                <span className="btn-text-wrapper">
+                  <span className="btn-text">Open Dashboard</span>
+                  <span className="btn-text-clone">Open Dashboard</span>
+                </span>
+              )}
+            </Link>
 
             <button
               type="button"
@@ -157,7 +152,7 @@ export default function Navbar() {
 
       {/* Mobile navigation */}
       <div
-        className={`mobile-nav${mobileOpen ? " is-open" : ""}`}
+        className={`mobile-nav transition-opacity duration-300${mobileOpen ? " is-open opacity-100" : " opacity-0"}`}
         id="mobileNav"
         aria-hidden={!mobileOpen}
       >
@@ -167,14 +162,21 @@ export default function Navbar() {
           tabIndex={-1}
           onClick={() => setMobileOpen(false)}
         />
-        <div className="mobile-nav-sheet" role="dialog" aria-modal="true" aria-label="Navigation">
+        <div
+          className={`mobile-nav-sheet transition-transform duration-300 ease-out${
+            mobileOpen ? " translate-y-0" : " -translate-y-3"
+          }`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation"
+        >
           <div className="mobile-nav-scroll">
             <nav className="mobile-nav-list" id="mobileNavList" aria-label="Mobile">
-              {NAV_ITEMS.map((item) => (
+              {NAV_ITEMS.filter((i) => i.isHash).map((item) => (
                 <Link
-                  key={item.hash}
-                  href={routeForHash(item.hash)}
-                  className="mobile-nav-link"
+                  key={item.href}
+                  href={resolveHref(item.href, item.isHash)}
+                  className="mobile-nav-link transition-colors duration-150 hover:text-[#C4B5FD]"
                   data-mobile-nav-close=""
                   onClick={() => setMobileOpen(false)}
                 >
@@ -185,7 +187,7 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="mobile-nav-link"
+                  className="mobile-nav-link transition-colors duration-150 hover:text-[#C4B5FD]"
                   data-mobile-nav-close=""
                   onClick={() => setMobileOpen(false)}
                 >
@@ -197,57 +199,28 @@ export default function Navbar() {
           </div>
 
           <div className="mobile-nav-footer">
-            {isAuthenticated ? (
-              <>
-                <Link
-                  href={APP_ROUTES.account}
-                  className="btn btn-secondary btn-sm"
-                  data-mobile-nav-close=""
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <span className="btn-text-wrapper">
-                    <span className="btn-text">Account</span>
-                    <span className="btn-text-clone">Account</span>
-                  </span>
-                </Link>
-                <Link
-                  href={APP_ROUTES.dashboard}
-                  className="btn btn-primary btn-sm"
-                  data-mobile-nav-close=""
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <span className="btn-text-wrapper">
-                    <span className="btn-text">Dashboard</span>
-                    <span className="btn-text-clone">Dashboard</span>
-                  </span>
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  href={APP_ROUTES.login}
-                  className="btn btn-secondary btn-sm"
-                  data-mobile-nav-close=""
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <span className="btn-text-wrapper">
-                    <span className="btn-text">Log in</span>
-                    <span className="btn-text-clone">Log in</span>
-                  </span>
-                </Link>
-                <Link
-                  href={APP_ROUTES.signup}
-                  className="btn btn-primary btn-sm"
-                  data-mobile-nav-close=""
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <span className="btn-text-wrapper">
-                    <span className="btn-text">Sign up</span>
-                    <span className="btn-text-clone">Sign up</span>
-                  </span>
-                </Link>
-              </>
-            )}
+            <Link
+              href={APP_ROUTES.howItWorks}
+              className="btn btn-secondary btn-sm"
+              data-mobile-nav-close=""
+              onClick={() => setMobileOpen(false)}
+            >
+              <span className="btn-text-wrapper">
+                <span className="btn-text">Remote Suite</span>
+                <span className="btn-text-clone">Remote Suite</span>
+              </span>
+            </Link>
+            <Link
+              href={APP_ROUTES.dashboard}
+              className="btn btn-primary btn-sm"
+              data-mobile-nav-close=""
+              onClick={() => setMobileOpen(false)}
+            >
+              <span className="btn-text-wrapper">
+                <span className="btn-text">Open Dashboard</span>
+                <span className="btn-text-clone">Open Dashboard</span>
+              </span>
+            </Link>
           </div>
         </div>
       </div>

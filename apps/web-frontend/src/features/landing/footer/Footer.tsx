@@ -46,8 +46,8 @@ export default function Footer() {
             <br />
             your entire mesh?
           </h2>
-          <Link href={APP_ROUTES.signup} className={styles.contactBtn}>
-            Get Started
+          <Link href={APP_ROUTES.dashboard} className={styles.contactBtn}>
+            Open Dashboard
           </Link>
         </div>
 
@@ -142,13 +142,13 @@ export default function Footer() {
                   </a>
                 </li>
                 <li>
-                  <Link href={APP_ROUTES.login} className={styles.navLink}>
-                    Log in
+                  <Link href={APP_ROUTES.dashboard} className={styles.navLink}>
+                    Control Plane
                   </Link>
                 </li>
                 <li>
-                  <Link href={APP_ROUTES.signup} className={styles.navLink}>
-                    Sign up
+                  <Link href={APP_ROUTES.howItWorks} className={styles.navLink}>
+                    Remote Suite
                   </Link>
                 </li>
                 <li>

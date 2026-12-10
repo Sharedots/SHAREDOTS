@@ -33,9 +33,9 @@ export const SITE_META = {
   title: "Sharedots | Universal Distributed Compute Network",
   ogTitle: "Sharedots — Pool Idle Compute Across Every Machine in Your Mesh",
   description:
-    "Sharedots turns laptops, workstations, and cloud nodes into one distributed compute mesh—execute Python @remote, WASM, OCI, and WebGPU workloads and stream 60fps P2P desktops with Remote-Dots.",
+    "Sharedots turns laptops, workstations, and cloud nodes into one open-source distributed compute mesh—execute Python @remote, WASM, OCI, and WebGPU workloads from a single SDK.",
   shortDescription:
-    "Pool idle CPU, RAM, and GPU across machines into one distributed compute mesh with 60fps P2P Remote-Dots desktop streaming.",
+    "Pool idle CPU, RAM, and GPU across machines into one open-source distributed compute & ML execution mesh.",
   repoUrl: "https://github.com/Sharedots/SHAREDOTS",
   githubStars: 2,
   ogImagePath: "/og-preview.jpg",

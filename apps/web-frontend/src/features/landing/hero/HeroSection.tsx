@@ -82,18 +82,18 @@ export default function HeroSection() {
           </p>
 
           <div className="hero-actions" id="get-started">
-            <Link href={APP_ROUTES.signup} className="btn btn-primary btn-md" data-ph-cta="hero-get-started">
+            <Link href={APP_ROUTES.dashboard} className="btn btn-primary btn-md" data-ph-cta="hero-get-started">
               <span className="btn-text-wrapper">
-                <span className="btn-text">Start building</span>
-                <span className="btn-text-clone">Start building</span>
+                <span className="btn-text">Open Dashboard</span>
+                <span className="btn-text-clone">Open Dashboard</span>
               </span>
             </Link>
-            <a href="#download" className="btn btn-secondary btn-md">
+            <Link href={APP_ROUTES.howItWorks} className="btn btn-secondary btn-md">
               <span className="btn-text-wrapper">
-                <span className="btn-text">Download Remote-Dots</span>
-                <span className="btn-text-clone">Download Remote-Dots</span>
+                <span className="btn-text">Remote Suite</span>
+                <span className="btn-text-clone">Remote Suite</span>
               </span>
-            </a>
+            </Link>
             <a href="#hiwSection" className="btn btn-secondary btn-md">
               <span className="btn-text-wrapper">
                 <span className="btn-text">See how it works</span>

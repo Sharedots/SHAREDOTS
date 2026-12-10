@@ -75,11 +75,6 @@ const SettingsPanel = dynamic(
   { loading: () => <PanelLoadingFallback label="settings" /> },
 );
 
-const AccountPanel = dynamic(
-  () => import("@/features/settings/AccountPanel").then((m) => m.AccountPanel),
-  { loading: () => <PanelLoadingFallback label="account & security" /> },
-);
-
 const HelpPanel = dynamic(
   () => import("@/features/help/HelpPanel").then((m) => m.HelpPanel),
   { loading: () => <PanelLoadingFallback label="help & reference" /> },
@@ -345,27 +340,9 @@ export function DashboardShell({ initialNav = "servers" }: { initialNav?: Sideba
                   {isJudgeMode ? "Judge preview" : "Sample preview"}
                 </span>
                 <span className="hidden sm:inline truncate">
-                  {isJudgeMode ? (
-                    <>
-                      Signed in via Judge Bypass as <strong>Judge</strong>. Sign in with an account for saved rooms, keys, and 2FA.
-                    </>
-                  ) : (
-                    <>
-                      Viewing sample mesh data as <strong>Sharedots Demo</strong>. Sign in to manage rooms, keys, and live actions.
-                    </>
-                  )}
+                  Viewing sample mesh data in <strong>Open-Source Demo</strong> mode. Connect a local Coordinator or Room Invite Code in Settings.
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  clearJudgeModeCookie();
-                  router.push(APP_ROUTES.login);
-                }}
-                className="shrink-0 whitespace-nowrap rounded-md bg-[#153026] px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-[#B9F046] hover:bg-[#1e4235] cursor-pointer"
-              >
-                Sign in
-              </button>
             </div>
           )}
 
@@ -495,10 +472,6 @@ export function DashboardShell({ initialNav = "servers" }: { initialNav?: Sideba
                 rooms={rooms}
                 cliRoomId={cliRoomId}
               />
-            ) : sidebarNav === "account" ? (
-              <AccountPanel section="security" />
-            ) : sidebarNav === "sessions" ? (
-              <AccountPanel section="sessions" />
             ) : sidebarNav === "settings" ? (
               <SettingsPanel
                 online={online}

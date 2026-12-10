@@ -9,138 +9,10 @@ function makeJwtWithExp(expSeconds: number): string {
 }
 
 describe("Web Frontend Route Middleware", () => {
-  it("redirects /signin alias to /login", () => {
-    const decision = resolveMiddlewareDecision({
-      pathname: "/signin",
-      searchParams: new URLSearchParams(),
-      hasAccessToken: false,
-      requireDashboardAuth: false,
-    });
-    expect(decision).toEqual({ action: "redirect", destination: APP_ROUTES.login });
-  });
-
-  it("redirects /account alias to /home", () => {
-    const decision = resolveMiddlewareDecision({
-      pathname: "/account",
-      searchParams: new URLSearchParams(),
-      hasAccessToken: true,
-      requireDashboardAuth: false,
-    });
-    expect(decision).toEqual({ action: "redirect", destination: APP_ROUTES.account });
-  });
-
-  it("protects /home and /sessions when unauthenticated", () => {
-    expect(
-      resolveMiddlewareDecision({
-        pathname: "/home",
-        searchParams: new URLSearchParams(),
-        hasAccessToken: false,
-        requireDashboardAuth: false,
-      }),
-    ).toEqual({ action: "redirect", destination: APP_ROUTES.login });
-
-    expect(
-      resolveMiddlewareDecision({
-        pathname: "/sessions",
-        searchParams: new URLSearchParams(),
-        hasAccessToken: false,
-        requireDashboardAuth: false,
-      }),
-    ).toEqual({ action: "redirect", destination: APP_ROUTES.login });
-  });
-
-  it("blocks demo mode from protected account routes (/home, /sessions) and allows /login", () => {
-    expect(
-      resolveMiddlewareDecision({
-        pathname: "/home",
-        searchParams: new URLSearchParams(),
-        hasAccessToken: false,
-        isDemoMode: true,
-        requireDashboardAuth: false,
-      }),
-    ).toEqual({ action: "redirect", destination: APP_ROUTES.login });
-
-    expect(
-      resolveMiddlewareDecision({
-        pathname: "/sessions",
-        searchParams: new URLSearchParams(),
-        hasAccessToken: false,
-        isDemoMode: true,
-        requireDashboardAuth: false,
-      }),
-    ).toEqual({ action: "redirect", destination: APP_ROUTES.login });
-
-    expect(
-      resolveMiddlewareDecision({
-        pathname: "/login",
-        searchParams: new URLSearchParams(),
-        hasAccessToken: false,
-        isDemoMode: true,
-        requireDashboardAuth: false,
-      }),
-    ).toEqual({ action: "next" });
-
-    expect(
-      resolveMiddlewareDecision({
-        pathname: "/dashboard",
-        searchParams: new URLSearchParams(),
-        hasAccessToken: false,
-        isDemoMode: true,
-        requireDashboardAuth: true,
-      }),
-    ).toEqual({ action: "next" });
-  });
-
-  it("allows /dashboard in open/local mode and with CLI/TUI bridge room+token params", () => {
-    expect(
-      resolveMiddlewareDecision({
-        pathname: "/dashboard",
-        searchParams: new URLSearchParams(),
-        hasAccessToken: false,
-        requireDashboardAuth: false,
-      }),
-    ).toEqual({ action: "next" });
-
-    expect(
-      resolveMiddlewareDecision({
-        pathname: "/dashboard",
-        searchParams: new URLSearchParams("room=r1&token=t1"),
-        hasAccessToken: false,
-        requireDashboardAuth: true,
-      }),
-    ).toEqual({ action: "next" });
-
-    expect(
-      resolveMiddlewareDecision({
-        pathname: "/dashboard",
-        searchParams: new URLSearchParams(),
-        hasAccessToken: false,
-        requireDashboardAuth: true,
-      }),
-    ).toEqual({ action: "redirect", destination: APP_ROUTES.login });
-
-    expect(
-      resolveMiddlewareDecision({
-        pathname: "/dashboard",
-        searchParams: new URLSearchParams("nav=help&section=help-ml-workspace"),
-        hasAccessToken: false,
-        requireDashboardAuth: true,
-      }),
-    ).toEqual({ action: "next" });
-
-    expect(
-      resolveMiddlewareDecision({
-        pathname: "/dashboard",
-        searchParams: new URLSearchParams("nav=workspace-guide&section=ws-guide-kaggle"),
-        hasAccessToken: false,
-        requireDashboardAuth: true,
-      }),
-    ).toEqual({ action: "next" });
-  });
-
-  it("redirects authenticated users away from auth routes to /dashboard", () => {
-    for (const route of [
+  it("redirects legacy auth routes directly to /dashboard", () => {
+    for (const authPath of [
       APP_ROUTES.login,
+      APP_ROUTES.signinAlias,
       APP_ROUTES.signup,
       APP_ROUTES.confirmAccount,
       APP_ROUTES.forgotPassword,
@@ -149,23 +21,40 @@ describe("Web Frontend Route Middleware", () => {
     ]) {
       expect(
         resolveMiddlewareDecision({
-          pathname: route,
+          pathname: authPath,
           searchParams: new URLSearchParams(),
-          hasAccessToken: true,
-          requireDashboardAuth: false,
         }),
       ).toEqual({ action: "redirect", destination: APP_ROUTES.dashboard });
     }
   });
 
-  it("validates JWT structure and expiration accurately", () => {
-    const nowMs = 1_700_000_000_000;
-    const futureJwt = makeJwtWithExp(Math.floor(nowMs / 1000) + 3600);
-    const expiredJwt = makeJwtWithExp(Math.floor(nowMs / 1000) - 10);
+  it("redirects legacy account routes directly to /dashboard", () => {
+    for (const accountPath of [APP_ROUTES.account, APP_ROUTES.accountAlias, APP_ROUTES.sessions]) {
+      expect(
+        resolveMiddlewareDecision({
+          pathname: accountPath,
+          searchParams: new URLSearchParams(),
+        }),
+      ).toEqual({ action: "redirect", destination: APP_ROUTES.dashboard });
+    }
+  });
 
-    expect(isJwtStructurallyValidAndUnexpired(futureJwt, nowMs)).toBe(true);
-    expect(isJwtStructurallyValidAndUnexpired(expiredJwt, nowMs)).toBe(false);
-    expect(isJwtStructurallyValidAndUnexpired("not-a-jwt", nowMs)).toBe(false);
-    expect(isJwtStructurallyValidAndUnexpired("a.!!!.c", nowMs)).toBe(false);
+  it("allows /dashboard, /, and /how-it-works directly without auth", () => {
+    for (const openPath of [APP_ROUTES.home, APP_ROUTES.howItWorks, APP_ROUTES.dashboard]) {
+      expect(
+        resolveMiddlewareDecision({
+          pathname: openPath,
+          searchParams: new URLSearchParams(),
+        }),
+      ).toEqual({ action: "next" });
+    }
+  });
+
+  it("validates JWT structural expiration cleanly", () => {
+    const futureSec = Math.floor(Date.now() / 1000) + 3600;
+    const pastSec = Math.floor(Date.now() / 1000) - 3600;
+    expect(isJwtStructurallyValidAndUnexpired(makeJwtWithExp(futureSec))).toBe(true);
+    expect(isJwtStructurallyValidAndUnexpired(makeJwtWithExp(pastSec))).toBe(false);
+    expect(isJwtStructurallyValidAndUnexpired("invalid-token")).toBe(false);
   });
 });

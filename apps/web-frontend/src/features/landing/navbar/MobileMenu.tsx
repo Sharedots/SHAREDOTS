@@ -35,28 +35,21 @@ export default function MobileMenu({ onClose }: MobileMenuProps) {
             </div>
           ))}
           <Link
-            href="#download"
+            href={APP_ROUTES.howItWorks}
             onClick={onClose}
             className="text-[15px] font-medium text-white py-3 border-b border-neutral-800"
           >
-            Remote-Dots
+            Remote Suite
           </Link>
         </div>
 
         <div className="flex flex-col gap-3 pt-2">
           <Link
-            href={APP_ROUTES.login}
-            onClick={onClose}
-            className="w-full text-center py-3 bg-[#252525] border border-white/10 rounded-xl text-[15px] font-medium text-white hover:bg-[#333]"
-          >
-            Log in
-          </Link>
-          <Link
-            href={APP_ROUTES.signup}
+            href={APP_ROUTES.dashboard}
             onClick={onClose}
             className="w-full text-center py-3 bg-white text-black font-semibold rounded-xl text-[15px] hover:bg-neutral-100"
           >
-            Sign up free
+            Open Dashboard
           </Link>
         </div>
       </div>

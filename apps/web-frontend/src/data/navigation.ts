@@ -174,7 +174,7 @@ export const MEGA_MENUS: Record<string, MegaPanelData> = {
           {
             title: 'Remote-Dots Downloads',
             desc: 'Windows (.exe) host & Android (.apk) mobile controller',
-            href: '#download',
+            href: APP_ROUTES.howItWorks,
             icon: '/icons/Communication/IconBook.svg'
           }
         ]
@@ -203,9 +203,9 @@ export const MEGA_MENUS: Record<string, MegaPanelData> = {
             icon: '/icons/AI & Magic/IconBrain1.svg'
           },
           {
-            title: 'Sign Up / Log In',
-            desc: 'Access the Sharedots Web Control Plane & Live Dashboard',
-            href: APP_ROUTES.login,
+            title: 'Live Dashboard',
+            desc: 'Access the Sharedots Web Control Plane & Live Mesh Console',
+            href: APP_ROUTES.dashboard,
             icon: '/icons/Building/IconBuildings.svg'
           }
         ]

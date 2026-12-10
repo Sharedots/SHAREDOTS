@@ -35,9 +35,8 @@ export const metadata: Metadata = {
     "WASM workers",
     "OCI containers",
     "WebGPU compute",
-    "Remote-Dots",
-    "60fps remote desktop",
     "Rust compute daemon",
+    "open source compute",
   ],
   authors: [
     {

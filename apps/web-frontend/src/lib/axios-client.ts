@@ -46,9 +46,7 @@ API.interceptors.response.use(
           await APIRefresh.get("/auth/refresh");
           return APIRefresh(error.config);
         } catch {
-          if (typeof window !== "undefined" && isProtectedPath(window.location.pathname)) {
-            window.location.href = APP_ROUTES.login;
-          }
+          // Open-source mode: do not force redirect to /login
         }
       }
       return Promise.reject({

@@ -9,8 +9,6 @@ import HeroSection from "./hero/HeroSection";
 import HowItWorks from "./how-it-works/HowItWorks";
 import BentoGrid from "./bento/BentoGrid";
 import AgentPlatformSection from "./platform/AgentPlatformSection";
-import RemoteDotsAIHowItWorks from "./download/RemoteDotsAIHowItWorks";
-import DownloadSection from "./download/DownloadSection";
 import Footer from "./footer/Footer";
 
 const ENGINE_SCRIPTS = [
@@ -111,8 +109,6 @@ export function SharedotsLandingPage() {
       <HowItWorks />
       <BentoGrid />
       <AgentPlatformSection />
-      <RemoteDotsAIHowItWorks />
-      <DownloadSection />
       <Footer />
     </div>
   );

@@ -8,17 +8,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: APP_ROUTES.home,
-        disallow: [
-          APP_ROUTES.dashboard,
-          APP_ROUTES.account,
-          APP_ROUTES.sessions,
-          "/api/",
-          APP_ROUTES.confirmAccount,
-          APP_ROUTES.forgotPassword,
-          APP_ROUTES.resetPassword,
-          APP_ROUTES.verifyMfa,
-        ],
+        allow: [APP_ROUTES.home, APP_ROUTES.howItWorks, APP_ROUTES.animatedExplainer],
+        disallow: ["/api/"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
