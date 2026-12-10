@@ -1,0 +1,20 @@
+# Exclude non-frontend packages, binaries, and Rust/desktop artifacts from Vercel uploads
+compiled-apps/
+compiled_apps/
+crates/
+engines/
+examples/
+scripts/
+docs/
+target/
+apps/desktop/
+apps/coordinator/
+apps/web-backend/
+apps/tui/
+packages/cli/
+packages/sdk/
+packages/sdk-python/
+**/*.exe
+**/*.msi
+**/*.apk
+**/*.zip

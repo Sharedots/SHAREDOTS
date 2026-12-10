@@ -11,7 +11,6 @@
 ---
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-7C3AED?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
-[![CI / CD](https://img.shields.io/github/actions/workflow/status/Sharedots/SHAREDOTS/ci.yml?branch=main&label=CI%20%2F%20CD&style=for-the-badge&logo=github-actions&logoColor=white&color=059669)](https://github.com/Sharedots/SHAREDOTS/actions)
 [![Release v0.1.0](https://img.shields.io/badge/Release-v0.1.0-0EA5E9?style=for-the-badge&logo=semver&logoColor=white)](https://github.com/Sharedots/SHAREDOTS/releases/tag/v0.1.0)
 [![Live Web](https://img.shields.io/badge/Control_Plane-sharedots.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://sharedots.vercel.app/)
 [![GitHub Stars](https://img.shields.io/github/stars/Sharedots/SHAREDOTS?style=for-the-badge&color=F59E0B&logo=github&logoColor=white)](https://github.com/Sharedots/SHAREDOTS/stargazers)
