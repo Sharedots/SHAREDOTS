@@ -74,11 +74,14 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: "/favicon.ico", sizes: "any" },
       { url: SITE_META.faviconPath, type: "image/svg+xml" },
       { url: SITE_META.iconPath, type: "image/png", sizes: "256x256" },
     ],
-    apple: [{ url: SITE_META.iconPath, type: "image/png", sizes: "256x256" }],
-    shortcut: SITE_META.faviconPath,
+    apple: [
+      { url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" },
+    ],
+    shortcut: "/favicon.ico",
   },
   robots: {
     index: true,
