@@ -283,4 +283,42 @@ describe("Sharedots Desktop App", () => {
       expect(screen.getByText(/Welcome to Sharedots Desktop/i)).toBeInTheDocument();
     });
   });
+
+  it("supports Dataset / Image ML preset and attaching/removing dataset files in Workspace IDE", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await enterStandalone(user);
+
+    await user.click(screen.getByRole("button", { name: "Dataset / Image ML" }));
+    expect(screen.getByLabelText("Script filename")).toHaveValue("ml_dataset_train.py");
+    expect((screen.getByLabelText("Workspace code editor") as HTMLTextAreaElement).value).toContain(
+      "zipfile.ZipFile",
+    );
+
+    const fileInput = screen.getByLabelText("Attach dataset files") as HTMLInputElement;
+    const csvFile = new File(["col1,col2\n1,2\n"], "train_labels.csv", { type: "text/csv" });
+    Object.defineProperty(csvFile, "arrayBuffer", {
+      value: async () => new TextEncoder().encode("col1,col2\n1,2\n").buffer,
+    });
+    const zipFile = new File([new Uint8Array([80, 75, 3, 4])], "seg_masks.zip", {
+      type: "application/zip",
+    });
+    Object.defineProperty(zipFile, "arrayBuffer", {
+      value: async () => new Uint8Array([80, 75, 3, 4]).buffer,
+    });
+
+    await user.upload(fileInput, [csvFile, zipFile]);
+
+    await waitFor(() => {
+      expect(screen.getByText("train_labels.csv")).toBeInTheDocument();
+      expect(screen.getByText("seg_masks.zip")).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Remove train_labels.csv" }));
+    expect(screen.queryByText("train_labels.csv")).not.toBeInTheDocument();
+    expect(screen.getByText("seg_masks.zip")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.queryByText("seg_masks.zip")).not.toBeInTheDocument();
+  });
 });

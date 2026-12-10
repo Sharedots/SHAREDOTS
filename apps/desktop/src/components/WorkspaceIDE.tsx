@@ -2,17 +2,25 @@ import {
   AlertTriangle,
   Code2,
   Cpu,
+  Database,
   FileCode2,
   Layers,
+  Paperclip,
   Play,
   RotateCcw,
   Square,
   Terminal,
   WifiOff,
+  X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import React, { useMemo, useState } from "react";
-import type { JobLogEntry, JobStatusDetail } from "../services/coordinator";
+import React, { useMemo, useRef, useState } from "react";
+import {
+  formatBytes,
+  type AttachedDatasetFile,
+  type JobLogEntry,
+  type JobStatusDetail,
+} from "../services/coordinator";
 import { WORKSPACE_PRESETS, type WorkspacePreset } from "../services/presets";
 
 interface Props {
@@ -27,6 +35,7 @@ interface Props {
     code: string;
     runtime: "python" | "wasm";
     partitions: number;
+    datasets?: AttachedDatasetFile[];
   }) => Promise<void>;
   onCancelJob: () => Promise<void>;
   onOpenMeshTab: () => void;
@@ -49,9 +58,42 @@ export function WorkspaceIDE({
   const [runtime, setRuntime] = useState<"python" | "wasm">(defaultPreset.runtime);
   const [partitions, setPartitions] = useState<number>(defaultPreset.defaultPartitions);
   const [code, setCode] = useState<string>(defaultPreset.code);
+  const [datasets, setDatasets] = useState<AttachedDatasetFile[]>([]);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const lineCount = useMemo(() => Math.max(1, code.split("\n").length), [code]);
+  const totalDatasetBytes = useMemo(
+    () => datasets.reduce((sum, ds) => sum + ds.sizeBytes, 0),
+    [datasets],
+  );
+
+  const attachFiles = async (fileList: FileList | File[]) => {
+    const incoming = Array.from(fileList);
+    if (incoming.length === 0) return;
+    const loaded = await Promise.all(
+      incoming.map(async (file) => {
+        const buf = await file.arrayBuffer();
+        return {
+          name: file.name,
+          sizeBytes: file.size,
+          bytes: new Uint8Array(buf),
+        } satisfies AttachedDatasetFile;
+      }),
+    );
+    setDatasets((prev) => {
+      const byName = new Map(prev.map((d) => [d.name, d]));
+      for (const item of loaded) {
+        byName.set(item.name, item);
+      }
+      return Array.from(byName.values());
+    });
+  };
+
+  const handleRemoveDataset = (name: string) => {
+    setDatasets((prev) => prev.filter((d) => d.name !== name));
+  };
 
   const handleSelectPreset = (preset: WorkspacePreset) => {
     setSelectedPresetId(preset.id);
@@ -84,7 +126,7 @@ export function WorkspaceIDE({
   const handleRun = async () => {
     setRunError(null);
     try {
-      await onRunJob({ filename, code, runtime, partitions });
+      await onRunJob({ filename, code, runtime, partitions, datasets });
     } catch (err) {
       setRunError(err instanceof Error ? err.message : String(err));
     }
@@ -288,6 +330,96 @@ export function WorkspaceIDE({
               onKeyDown={handleEditorKeyDown}
               className="sd-code flex-1 resize-none bg-transparent p-3 font-mono text-xs leading-5 text-zinc-100 focus:outline-none"
             />
+          </div>
+
+          {/* Dataset & Asset Attachments */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDraggingFiles(true);
+            }}
+            onDragLeave={() => setIsDraggingFiles(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDraggingFiles(false);
+              if (e.dataTransfer?.files?.length) {
+                void attachFiles(e.dataTransfer.files);
+              }
+            }}
+            className={`border-t px-3.5 py-2 transition-colors ${
+              isDraggingFiles
+                ? "border-emerald-400/50 bg-emerald-500/[0.08]"
+                : "border-white/[0.06] bg-[#0B0B0E]"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[11px] text-zinc-400">
+                <Database className="h-3.5 w-3.5 text-zinc-500" />
+                <span>
+                  Datasets & Assets
+                  {datasets.length > 0 && (
+                    <span className="ml-1.5 font-mono text-zinc-300">
+                      ({datasets.length} · {formatBytes(totalDatasetBytes)} → inputs/)
+                    </span>
+                  )}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  aria-label="Attach dataset files"
+                  onChange={(e) => {
+                    if (e.target.files?.length) {
+                      void attachFiles(e.target.files);
+                    }
+                    e.target.value = "";
+                  }}
+                  className="hidden"
+                />
+                {datasets.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setDatasets([])}
+                    className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[10px] text-zinc-400 hover:text-zinc-200"
+                  >
+                    Clear
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-white/20 hover:bg-white/[0.08]"
+                >
+                  <Paperclip className="h-3 w-3" />
+                  <span>Attach Dataset</span>
+                </button>
+              </div>
+            </div>
+
+            {datasets.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {datasets.map((ds) => (
+                  <span
+                    key={ds.name}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#111114] px-2 py-0.5 font-mono text-[10px] text-zinc-300"
+                  >
+                    <span className="max-w-[160px] truncate">{ds.name}</span>
+                    <span className="text-zinc-500">{formatBytes(ds.sizeBytes)}</span>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${ds.name}`}
+                      onClick={() => handleRemoveDataset(ds.name)}
+                      className="text-zinc-500 hover:text-rose-300"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 

@@ -17,6 +17,7 @@ import {
   listRoomWorkers,
   normalizeCoordinatorUrl,
   submitWorkspaceJob,
+  type AttachedDatasetFile,
   type CoordinatorHealth,
   type JobLogEntry,
   type JobStatusDetail,
@@ -340,12 +341,22 @@ export function App() {
     code: string;
     runtime: "python" | "wasm";
     partitions: number;
+    datasets?: AttachedDatasetFile[];
   }) => {
     if (!roomSession) {
       throw new Error("No active room. Create or join a room in Mesh & Node first.");
     }
     setIsSubmittingJob(true);
-    setJobLogs([{ stream: "system", line: `Uploading ${params.filename} (${params.partitions} shards)...` }]);
+    const dsCount = params.datasets?.length ?? 0;
+    setJobLogs([
+      {
+        stream: "system",
+        line:
+          dsCount > 0
+            ? `Uploading ${params.filename} + ${dsCount} dataset file(s) (${params.partitions} shards)...`
+            : `Uploading ${params.filename} (${params.partitions} shards)...`,
+      },
+    ]);
     try {
       const detail = await submitWorkspaceJob({
         coordinatorUrl: roomSession.coordinatorUrl,
@@ -358,6 +369,10 @@ export function App() {
         cpuLimitPct: cpuLimit,
         memLimitGb,
         gpuEnabled,
+        datasets: params.datasets,
+        onProgress: (msg) => {
+          setJobLogs((prev) => [...prev, { stream: "system", line: msg }]);
+        },
       });
       setActiveJob(detail);
       setJobLogs((prev) => [
