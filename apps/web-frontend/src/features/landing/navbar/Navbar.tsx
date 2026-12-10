@@ -72,7 +72,7 @@ export default function Navbar() {
                 <span className="transition-transform duration-300 group-hover:rotate-6">
                   <CircuitLogoSvg size="30px" />
                 </span>
-                <span className="font-bold text-lg leading-none tracking-wider text-white translate-y-[1px]">
+                <span className="font-bold text-lg leading-none tracking-wider text-white">
                   Sharedots
                 </span>
               </span>
@@ -93,19 +93,19 @@ export default function Navbar() {
                   key={item.href}
                   href={target}
                   onMouseEnter={() => setHoveredNav(item.href)}
-                  className={`navbar-link relative px-3 py-1.5 rounded-full transition-all duration-200 ${
+                  className={`navbar-link relative h-[calc(100%-14px)] px-4 inline-flex items-center justify-center rounded-[12px] transition-colors duration-200 ${
                     isActive
-                      ? "text-[#C4B5FD] bg-white/10"
+                      ? "text-[#C4B5FD]"
                       : "hover:text-white"
                   }`}
                 >
                   <span
-                    className={`pointer-events-none absolute inset-0 rounded-full bg-white/[0.08] border border-white/10 transition-all duration-200 ${
-                      isHighlighted ? "opacity-100 scale-100" : "opacity-0 scale-95"
+                    className={`pointer-events-none absolute inset-0 rounded-[12px] bg-white/[0.08] border border-white/10 transition-all duration-200 ${
+                      isHighlighted ? "opacity-100 scale-100" : "opacity-0 scale-[0.97]"
                     }`}
                     aria-hidden="true"
                   />
-                  <span className="relative z-10">{item.label}</span>
+                  <span className="relative z-10 leading-none">{item.label}</span>
                 </Link>
               );
             })}
