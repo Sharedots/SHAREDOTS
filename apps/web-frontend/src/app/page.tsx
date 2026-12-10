@@ -16,6 +16,7 @@ export default function HomePage() {
       {
         "@type": "WebSite",
         name: SITE_META.name,
+        alternateName: ["SHAREDOTS", "Sharedots Compute"],
         url: siteUrl,
         description: SITE_META.shortDescription,
       },

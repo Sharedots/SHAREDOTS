@@ -280,25 +280,25 @@
   to   { clip-path: inset(0 0% 0 0); }
 }
 
-@property --gladia-border-angle {
+@property --sharedots-border-angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
 
-@property --gladia-draw {
+@property --sharedots-draw {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
 
-@keyframes gladia-col-border {
-  to { --gladia-border-angle: 360deg; }
+@keyframes sharedots-col-border {
+  to { --sharedots-border-angle: 360deg; }
 }
 
-@keyframes gladia-col-draw {
-  from { --gladia-draw: 0deg; }
-  to   { --gladia-draw: 360deg; }
+@keyframes sharedots-col-draw {
+  from { --sharedots-draw: 0deg; }
+  to   { --sharedots-draw: 360deg; }
 }
 
 @keyframes int-enter {

@@ -123,7 +123,6 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link
           rel="preload"
           href="/assets/SuisseIntl-Regular-DatKnXsG.woff2"

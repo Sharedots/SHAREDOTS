@@ -5328,50 +5328,30 @@ footer.footer .container {
   position: relative;
 }
 
-.homepage-v3 .wg-card--languages::after,
-.homepage-v3 .wg-card--accuracy::after,
-.homepage-v3 .wg-card--audio::after,
-.homepage-v3 .wg-card--infra::after,
-.homepage-v3 .wg-card--integrations::after {
-  content: '';
+.homepage-v3 .wg-card--languages .wg-card-visual,
+.homepage-v3 .wg-card--accuracy .wg-card-visual,
+.homepage-v3 .wg-card--audio .wg-card-visual,
+.homepage-v3 .wg-card--infra .wg-card-visual,
+.homepage-v3 .wg-card--integrations .wg-card-visual {
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: inherit;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  overflow: hidden;
   pointer-events: none;
-  filter: grayscale(1);
-  opacity: .8;
+  filter: saturate(0.45);
+  opacity: 0.88;
   transition: filter var(--duration-480) var(--ease-out),
               opacity var(--duration-480) var(--ease-out);
-  pointer-events: none;
 }
 
-.homepage-v3 .wg-card--languages:hover::after,
-.homepage-v3 .wg-card--accuracy:hover::after,
-.homepage-v3 .wg-card--audio:hover::after,
-.homepage-v3 .wg-card--infra:hover::after,
-.homepage-v3 .wg-card--integrations:hover::after {
-  filter: grayscale(0);
+.homepage-v3 .wg-card--languages:hover .wg-card-visual,
+.homepage-v3 .wg-card--accuracy:hover .wg-card-visual,
+.homepage-v3 .wg-card--audio:hover .wg-card-visual,
+.homepage-v3 .wg-card--infra:hover .wg-card-visual,
+.homepage-v3 .wg-card--integrations:hover .wg-card-visual {
+  filter: saturate(1.1);
   opacity: 1;
-}
-
-.homepage-v3 .wg-card--languages::after {
-  background-image: url('/images/Homepage/Why-Gladia_homepage-bento_1.png');
-}
-
-.homepage-v3 .wg-card--accuracy::after {
-  background-image: url('/images/Homepage/Why-Gladia_homepage-bento_2.png');
-}
-
-.homepage-v3 .wg-card--audio::after {
-  background-image: url('/images/Homepage/Why-Gladia_homepage-bento_3.png');
-}
-
-.homepage-v3 .wg-card--infra::after {
-  background-image: url('/images/Homepage/Why-Gladia_homepage-bento_4.png');
 }
 
 .homepage-v3 .wg-row--full {
@@ -5383,8 +5363,8 @@ footer.footer .container {
   min-width: 0;
 }
 
-.homepage-v3 .wg-card--integrations::after {
-  background-image: url('/images/Homepage/Why-Gladia_homepage-bento_5.png');
+.homepage-v3 .wg-card--integrations {
+  background-color: #000;
 }
 
 .homepage-v3 .comparison-section {
@@ -5426,12 +5406,16 @@ footer.footer .container {
   padding: 0;
 }
 
-.homepage-v3 .comparison-gladia-focus {
+.homepage-v3 .comparison-sharedots-focus {
   position: relative;
   width: 100%;
   box-sizing: border-box;
   /* Same 6+8+8 as the former .comparison-table-clip: keeps column math aligned. */
   padding: 6px 8px;
+}
+
+.homepage-v3 .comparison-table .table-cell.feature-col {
+  padding-right: 22px;
 }
 
 .homepage-v3 .comparison-table {
@@ -5456,19 +5440,19 @@ footer.footer .container {
   border-bottom-right-radius: calc(var(--radius-2) - 1px);
 }
 
-@property --gladia-border-angle {
+@property --sharedots-border-angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
 
-@property --gladia-draw {
+@property --sharedots-draw {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
 
-.homepage-v3 .comparison-gladia-focus::before {
+.homepage-v3 .comparison-sharedots-focus::before {
   content: "";
   position: absolute;
   top: -6px;
@@ -5478,20 +5462,20 @@ footer.footer .container {
   padding: 1px; /* thickness of the animated border — uniform on all sides */
   border-radius: 14px;
   /* Conic gradient starting at the top-left corner, clockwise. Color stops
-     are compressed into the 0°→--gladia-draw arc so the border is visually
-     "drawn" as --gladia-draw grows from 0 to 360deg. Beyond --gladia-draw
+     are compressed into the 0°→--sharedots-draw arc so the border is visually
+     "drawn" as --sharedots-draw grows from 0 to 360deg. Beyond --sharedots-draw
      the gradient is transparent, so the ring is hidden past the drawn arc.
-     When --gladia-draw reaches 360deg, the transparent stop width collapses
+     When --sharedots-draw reaches 360deg, the transparent stop width collapses
      to zero and the full blue→purple→blue ring is visible, with
-     --gladia-border-angle rotating the `from` angle for the shimmer loop. */
+     --sharedots-border-angle rotating the `from` angle for the shimmer loop. */
   background: conic-gradient(
-    from calc(315deg + var(--gladia-border-angle)),
+    from calc(315deg + var(--sharedots-border-angle)),
     rgba(59, 130, 246, 0.55) 0deg,
-    rgba(99, 102, 241, 0.55) calc(var(--gladia-draw) * 0.25),
-    rgba(168, 85, 247, 0.55) calc(var(--gladia-draw) * 0.5),
-    rgba(99, 102, 241, 0.55) calc(var(--gladia-draw) * 0.75),
-    rgba(59, 130, 246, 0.55) var(--gladia-draw),
-    transparent var(--gladia-draw) 360deg
+    rgba(99, 102, 241, 0.55) calc(var(--sharedots-draw) * 0.25),
+    rgba(168, 85, 247, 0.55) calc(var(--sharedots-draw) * 0.5),
+    rgba(99, 102, 241, 0.55) calc(var(--sharedots-draw) * 0.75),
+    rgba(59, 130, 246, 0.55) var(--sharedots-draw),
+    transparent var(--sharedots-draw) 360deg
   );
   /* Mask-composite trick: keep only the 1.5px padding ring visible so the
      gradient shows as a border while the interior stays fully transparent. */
@@ -5507,36 +5491,36 @@ footer.footer .container {
   z-index: 2;
   opacity: 1;
   visibility: visible;
-  animation: gladia-col-border 5s linear infinite;
+  animation: sharedots-col-border 5s linear infinite;
 }
 
-.homepage-v3 .comparison-section.reveal.is-visible .comparison-gladia-focus::before {
+.homepage-v3 .comparison-section.reveal.is-visible .comparison-sharedots-focus::before {
   animation:
-    gladia-col-border 5s linear infinite,
-    gladia-col-draw 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.45s forwards;
+    sharedots-col-border 5s linear infinite,
+    sharedots-col-draw 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.45s forwards;
 }
 
-@keyframes gladia-col-border {
-  to { --gladia-border-angle: 360deg; }
+@keyframes sharedots-col-border {
+  to { --sharedots-border-angle: 360deg; }
 }
 
-@keyframes gladia-col-draw {
-  from { --gladia-draw: 0deg; }
-  to   { --gladia-draw: 360deg; }
+@keyframes sharedots-col-draw {
+  from { --sharedots-draw: 0deg; }
+  to   { --sharedots-draw: 360deg; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .homepage-v3 .comparison-gladia-focus::before {
+  .homepage-v3 .comparison-sharedots-focus::before {
     opacity: 1;
     visibility: visible;
     animation: none;
-    --gladia-draw: 360deg;
+    --sharedots-draw: 360deg;
   }
-  .homepage-v3 .comparison-section.reveal.is-visible .comparison-gladia-focus::before {
+  .homepage-v3 .comparison-section.reveal.is-visible .comparison-sharedots-focus::before {
     opacity: 1;
     visibility: visible;
     animation: none;
-    --gladia-draw: 360deg;
+    --sharedots-draw: 360deg;
   }
 }
 

@@ -4,19 +4,17 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { APP_ROUTES } from "@/lib/routes";
 
-const CLIENT_LOGOS = [
-  { src: "/logos/testimonials/Clients/SVG/White/Attention-logo.svg", alt: "Attention" },
-  { src: "/logos/testimonials/Clients/SVG/White/Aircall-logo.svg", alt: "Aircall" },
-  { src: "/logos/testimonials/Clients/SVG/White/Recall-logo.svg", alt: "Recall" },
-  { src: "/logos/testimonials/Clients/SVG/White/Veed-logo.svg", alt: "VEED" },
-  { src: "/logos/testimonials/Clients/SVG/White/Livestorm-logo.svg", alt: "Livestorm" },
-  { src: "/logos/testimonials/Clients/SVG/White/daily-logo.svg", alt: "Daily" },
-  { src: "/logos/testimonials/Clients/SVG/White/Carv-logo.svg", alt: "Carv" },
-  { src: "/logos/testimonials/Clients/SVG/White/Mojo-logo.svg", alt: "Mojo" },
-  { src: "/logos/testimonials/Clients/SVG/White/Heygen-logo.svg", alt: "HeyGen" },
-  { src: "/logos/testimonials/Clients/SVG/White/Klarna-logo.svg", alt: "Klarna" },
-  { src: "/logos/testimonials/Clients/SVG/White/Sana-logo.svg", alt: "Sana" },
-  { src: "/logos/testimonials/Clients/SVG/White/Spoke-logo.svg", alt: "Spoke" },
+const STACK_ITEMS = [
+  { label: "Rust + Tokio" },
+  { label: "Wasmtime WASI" },
+  { label: "Python @remote" },
+  { label: "OCI Containers" },
+  { label: "WebGPU" },
+  { label: "MessagePack" },
+  { label: "SQLite WAL" },
+  { label: "Remote-Dots 60fps" },
+  { label: "Tauri Desktop" },
+  { label: "HMAC-SHA256" },
 ] as const;
 
 export default function HeroSection() {
@@ -109,24 +107,30 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Client / Ecosystem Logo Belt */}
+      {/* Core Stack & Runtime Belt */}
       <div className="logo-belt reveal is-visible">
         <div className="logo-belt-label">
-          Powering distributed compute &amp; P2P remote mesh workflows for modern engineering teams
+          Built on battle-tested open-source runtimes for distributed compute &amp; P2P remote mesh workflows
         </div>
         <div className="logo-belt-rows">
           <div className="logo-belt-track">
             <div className="logo-belt-set">
-              {CLIENT_LOGOS.map((logo) => (
-                <div className="logo-belt-item" key={logo.alt}>
-                  <img src={logo.src} alt={logo.alt} loading="lazy" />
+              {STACK_ITEMS.map((item) => (
+                <div className="logo-belt-item" key={item.label}>
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.03] text-xs font-mono tracking-wide text-zinc-300 whitespace-nowrap">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#947afc]" aria-hidden="true" />
+                    {item.label}
+                  </span>
                 </div>
               ))}
             </div>
             <div className="logo-belt-set" aria-hidden="true">
-              {CLIENT_LOGOS.map((logo) => (
-                <div className="logo-belt-item" key={`${logo.alt}-dup`}>
-                  <img src={logo.src} alt={logo.alt} loading="lazy" />
+              {STACK_ITEMS.map((item) => (
+                <div className="logo-belt-item" key={`${item.label}-dup`}>
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/[0.03] text-xs font-mono tracking-wide text-zinc-300 whitespace-nowrap">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#947afc]" aria-hidden="true" />
+                    {item.label}
+                  </span>
                 </div>
               ))}
             </div>

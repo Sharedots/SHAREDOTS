@@ -1,14 +1,5 @@
 import React from 'react';
 
-const LOGOS = [
-  { name: 'Attention', src: '/logos/testimonials/Clients/photos/matthias-wickenburg.png' },
-  { name: 'Aircall', src: '/logos/testimonials/Clients/photos/farid-issabhai.png' },
-  { name: 'Recall.ai', src: '/logos/testimonials/Clients/photos/amanda-zhu.png' },
-  { name: 'VEED.IO', src: '/logos/testimonials/Clients/photos/robin-lambert.png' },
-  { name: 'Daily', src: '/logos/testimonials/Clients/photos/kwin-kramer.png' },
-  { name: 'Mojo', src: '/logos/testimonials/Clients/photos/jean-patry.png' }
-];
-
 export default function LogoBelt() {
   return (
     <div className="w-full max-w-[1100px] mx-auto py-10 border-t border-white/[0.06] flex flex-col items-center">
