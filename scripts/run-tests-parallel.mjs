@@ -1,18 +1,25 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import os from "node:os";
+import { resolve } from "node:path";
 import process from "node:process";
+
+const cpuCount = Math.max(2, os.cpus().length);
+const hasXdist =
+  spawnSync("python", ["-c", "import xdist"], { stdio: "ignore" }).status === 0;
+const vitestEntry = resolve(process.cwd(), "node_modules", "vitest", "vitest.mjs");
 
 const SUITES = [
   {
     name: "ts",
     label: "TypeScript (Vitest)",
-    command: process.platform === "win32" ? "pnpm.cmd" : "pnpm",
-    args: ["test"],
+    command: process.execPath,
+    args: [vitestEntry, "run"],
   },
   {
     name: "py",
-    label: "Python (pytest)",
-    command: process.platform === "win32" ? "pnpm.cmd" : "pnpm",
-    args: ["test:python"],
+    label: hasXdist ? "Python (pytest -n auto)" : "Python (pytest)",
+    command: "python",
+    args: hasXdist ? ["-m", "pytest", "-n", "auto"] : ["-m", "pytest"],
   },
   {
     name: "rs",
@@ -20,7 +27,7 @@ const SUITES = [
     command: "cargo",
     args: ["test", "--manifest-path", "Cargo.toml"],
     env: {
-      CARGO_BUILD_JOBS: process.env.CARGO_BUILD_JOBS || "2",
+      CARGO_BUILD_JOBS: process.env.CARGO_BUILD_JOBS || String(cpuCount),
     },
   },
 ];
