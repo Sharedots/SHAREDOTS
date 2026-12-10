@@ -5,6 +5,7 @@ This module is uploaded as a shared artifact and executed directly on worker nod
 """
 
 import os
+import pickle
 import sys
 import traceback
 
@@ -22,7 +23,7 @@ def execute_task(input_path: str, output_path: str) -> bool:
         return False
 
     try:
-        with open(input_path, "rb") as f:
+        with open(input_path, "rb", buffering=1024 * 1024) as f:
             payload = serializer.load(f)
     except Exception as e:
         sys.stderr.write(f"Sharedots runner: failed to deserialize task payload: {e}\n")
@@ -91,8 +92,8 @@ def write_output(output_path: str, data: dict) -> None:
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
 
-    with open(output_path, "wb") as f:
-        serializer.dump(data, f)
+    with open(output_path, "wb", buffering=1024 * 1024) as f:
+        serializer.dump(data, f, protocol=pickle.HIGHEST_PROTOCOL)
 
 
 def main() -> None:

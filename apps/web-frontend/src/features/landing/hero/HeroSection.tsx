@@ -98,6 +98,18 @@ export default function HeroSection() {
                 <span className="btn-text-clone">See how it works</span>
               </span>
             </a>
+            <a
+              href="https://github.com/Sharedots/SHAREDOTS/raw/main/compiled-apps/desktop/windows-x64/Sharedots-Desktop_0.1.0_x64_en-US.msi"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-md"
+              data-ph-cta="hero-download-windows"
+            >
+              <span className="btn-text-wrapper">
+                <span className="btn-text">Download Windows App</span>
+                <span className="btn-text-clone">Download Windows App</span>
+              </span>
+            </a>
           </div>
 
           <a href="#hiwSection" className="hero-scroll-cue">

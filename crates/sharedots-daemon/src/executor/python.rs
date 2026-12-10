@@ -86,12 +86,24 @@ impl PythonExecutor {
             }
         }
 
-        // Sandbox ML library & model download caches inside task directory unless overridden below
-        let ml_cache_dir = ctx.work_dir.join(".ml-cache");
+        // Share ML library, HuggingFace, PyTorch, and package caches across tasks under work_dir/ml-cache
+        // when running inside <work_dir>/tasks/<task_dir>, falling back to <task_dir>/.ml-cache in tests.
+        let ml_cache_dir = ctx
+            .work_dir
+            .parent()
+            .filter(|p| p.file_name().and_then(|n| n.to_str()) == Some("tasks"))
+            .and_then(|tasks_dir| tasks_dir.parent())
+            .map(|root| root.join("ml-cache"))
+            .unwrap_or_else(|| ctx.work_dir.join(".ml-cache"));
         let _ = std::fs::create_dir_all(&ml_cache_dir);
         cmd.env("KAGGLEHUB_CACHE", &ml_cache_dir);
         cmd.env("HF_HOME", ml_cache_dir.join("huggingface"));
         cmd.env("TORCH_HOME", ml_cache_dir.join("torch"));
+        cmd.env("PIP_CACHE_DIR", ml_cache_dir.join("pip"));
+        cmd.env("UV_CACHE_DIR", ml_cache_dir.join("uv"));
+        cmd.env("PIP_DISABLE_PIP_VERSION_CHECK", "1");
+        cmd.env("PYTHONUTF8", "1");
+        cmd.env("PYTHONDONTWRITEBYTECODE", "1");
 
         // Propagate or isolate GPU accelerator visibility based on worker contribution policy
         if ctx.gpu_enabled && manifest.resources.gpu != "none" {

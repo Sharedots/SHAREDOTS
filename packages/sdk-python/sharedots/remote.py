@@ -1,6 +1,7 @@
 """Remote function decorator and distributed task dispatch abstractions."""
 
 import inspect
+import pickle
 from pathlib import Path
 from typing import Any, Callable, Iterable, List, Optional, Union
 
@@ -51,14 +52,24 @@ class RemoteFunction:
         self._runner_artifact: Optional[dict] = None
 
     def _ensure_runner_artifact(self) -> dict:
-        if self._runner_artifact is None:
-            runner_bytes = _get_runner_source()
-            self._runner_artifact = self.room.upload_artifact(
-                source=runner_bytes,
-                filename="runner.py",
-                shared=True,
-            )
-        return self._runner_artifact
+        if self._runner_artifact is not None:
+            return self._runner_artifact
+
+        # Share runner.py artifact across all @remote functions on the same Room
+        cached = getattr(self.room, "_sharedots_runner_artifact", None)
+        if cached is not None:
+            self._runner_artifact = cached
+            return cached
+
+        runner_bytes = _get_runner_source()
+        artifact = self.room.upload_artifact(
+            source=runner_bytes,
+            filename="runner.py",
+            shared=True,
+        )
+        setattr(self.room, "_sharedots_runner_artifact", artifact)
+        self._runner_artifact = artifact
+        return artifact
 
     def local(self, *args: Any, **kwargs: Any) -> Any:
         """Executes the function locally in the current process (for testing & debugging)."""
@@ -74,7 +85,7 @@ class RemoteFunction:
             "args": args,
             "kwargs": kwargs,
         }
-        serialized_input = serializer.dumps(task_payload)
+        serialized_input = serializer.dumps(task_payload, protocol=pickle.HIGHEST_PROTOCOL)
 
         input_artifact = self.room.upload_artifact(
             source=serialized_input,
@@ -150,7 +161,7 @@ class RemoteFunction:
                 "args": args,
                 "kwargs": kwargs,
             }
-            serialized_input = serializer.dumps(task_payload)
+            serialized_input = serializer.dumps(task_payload, protocol=pickle.HIGHEST_PROTOCOL)
             input_artifact = self.room.upload_artifact(
                 source=serialized_input,
                 filename=f"task_input_{idx}.pkl",

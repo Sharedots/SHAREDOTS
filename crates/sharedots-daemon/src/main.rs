@@ -1,6 +1,8 @@
 use anyhow::Result;
 use clap::Parser;
 use sharedots_daemon::daemon;
+use sharedots_daemon::hardware::discover_capabilities;
+use sharedots_daemon::protocol::WorkerLimits;
 use sharedots_daemon::worker::{load_or_create_worker_id, WorkerConfig};
 use std::path::PathBuf;
 use tracing_subscriber::EnvFilter;
@@ -8,17 +10,21 @@ use tracing_subscriber::EnvFilter;
 #[derive(Parser, Debug)]
 #[command(name = "sharedots-daemon", version, about = "Sharedots background compute worker daemon")]
 struct Cli {
+    /// Print local hardware, Python, Wasmtime, and container runtime diagnostics and exit
+    #[arg(long, default_value_t = false)]
+    doctor: bool,
+
     /// Coordinator base URL (e.g. https://sharedots.onrender.com or http://localhost:4000)
     #[arg(long, env = "SHAREDOTS_COORDINATOR", default_value = "https://sharedots.onrender.com")]
     coordinator: String,
 
     /// Room ID to join
-    #[arg(long, env = "SHAREDOTS_ROOM_ID")]
-    room_id: String,
+    #[arg(long, env = "SHAREDOTS_ROOM_ID", required_unless_present = "doctor")]
+    room_id: Option<String>,
 
     /// Room secret / authentication token
-    #[arg(long, env = "SHAREDOTS_TOKEN")]
-    token: String,
+    #[arg(long, env = "SHAREDOTS_TOKEN", required_unless_present = "doctor")]
+    token: Option<String>,
 
     /// Directory for persistent worker state (stable worker ID)
     #[arg(long, env = "SHAREDOTS_STATE_DIR", default_value = ".sharedots/state")]
@@ -84,11 +90,54 @@ async fn main() -> Result<()> {
     let worker_id = load_or_create_worker_id(&state_dir, cli.worker_id)?;
     let cache_dir = work_dir.join("cache");
 
+    if cli.doctor {
+        let limits = WorkerLimits {
+            cpu_limit_percent: cli.cpu_limit,
+            memory_limit_bytes: cli.memory_limit.map(|mb| mb * 1024 * 1024),
+            gpu_enabled: cli.gpu,
+        };
+        let (caps, hw) = discover_capabilities(&worker_id, limits, "doctor", true);
+        println!("Sharedots Daemon Doctor");
+        println!("  Worker ID : {}", caps.worker_id);
+        println!(
+            "  Host      : {} ({}/{})",
+            caps.hostname, caps.operating_system, caps.architecture
+        );
+        println!("  CPU       : {} cores ({})", caps.cpu.cores, caps.cpu.model);
+        println!(
+            "  Memory    : {:.2} GiB total / {:.2} GiB available",
+            caps.memory.total as f64 / (1024.0 * 1024.0 * 1024.0),
+            caps.memory.available as f64 / (1024.0 * 1024.0 * 1024.0)
+        );
+        println!(
+            "  Python    : {}",
+            hw.python_executable
+                .as_ref()
+                .map(|p| format!(
+                    "{} (py {}, numpy {})",
+                    p.display(),
+                    hw.python_version.as_deref().unwrap_or("?"),
+                    hw.numpy_version.as_deref().unwrap_or("?")
+                ))
+                .unwrap_or_else(|| "not detected (NumPy required)".to_string())
+        );
+        println!(
+            "  Container : {}",
+            hw.container_runtime
+                .as_ref()
+                .map(|c| c.binary.clone())
+                .unwrap_or_else(|| "not detected".to_string())
+        );
+        println!("  Wasmtime  : enabled (WASI)");
+        println!("  GPUs      : {}", if caps.gpus.is_empty() { "none".to_string() } else { format!("{} detected", caps.gpus.len()) });
+        return Ok(());
+    }
+
     let config = WorkerConfig {
         worker_id,
         coordinator_url: cli.coordinator,
-        room_id: cli.room_id,
-        room_secret: cli.token,
+        room_id: cli.room_id.unwrap_or_default(),
+        room_secret: cli.token.unwrap_or_default(),
         state_dir,
         work_dir,
         cache_dir,
