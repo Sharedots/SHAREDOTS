@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect } from "react";
-import "lenis/dist/lenis.css";
 import "@/styles/index.css";
 import SmoothScroll from "./SmoothScroll";
 import Navbar from "./navbar/Navbar";
@@ -12,15 +11,15 @@ import AgentPlatformSection from "./platform/AgentPlatformSection";
 import Footer from "./footer/Footer";
 
 const ENGINE_SCRIPTS = [
-  "/js/liquid-glass.js",
   "/js/homepage-init.js",
-  "/js/homepage-below-fold.js",
   "/js/bento-detail.js",
   "/js/nav-mega-menu.js",
   "/js/nav-mobile-menu.js",
   "/js/evolution.js",
   "/js/hero-canvas.js",
 ];
+
+const DEFERRED_SCRIPTS = ["/js/homepage-below-fold.js"];
 
 function loadScriptSequentially(src: string, signal: { cancelled: boolean }): Promise<void> {
   return new Promise((resolve) => {
@@ -86,6 +85,19 @@ export function SharedotsLandingPage() {
         await loadScriptSequentially(src, signal);
       }
       sweepVisibleSections();
+
+      const loadDeferred = async () => {
+        for (const src of DEFERRED_SCRIPTS) {
+          if (signal.cancelled) return;
+          await loadScriptSequentially(src, signal);
+        }
+        sweepVisibleSections();
+      };
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(() => { void loadDeferred(); }, { timeout: 600 });
+      } else {
+        window.setTimeout(() => { void loadDeferred(); }, 250);
+      }
     }, 0);
 
     return () => {

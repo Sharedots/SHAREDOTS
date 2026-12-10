@@ -52,7 +52,7 @@
     <td align="center" width="50%">
       <b>Live Mesh Dashboard (<code>/dashboard</code>)</b><br/><br/>
       <img src="docs/assets/preview-dashboard.jpg" alt="Sharedots Live Dashboard Overview" width="100%" />
-      <br/><sub>CPU/RAM/iGPU/dGPU/Wi-Fi telemetry, cluster capacity, job shards, and Judge Bypass isolation</sub>
+      <br/><sub>CPU/RAM/iGPU/dGPU/Wi-Fi telemetry, cluster capacity, job shards, and live room controls</sub>
     </td>
     <td align="center" width="50%">
       <b>Orbital 3D Mesh Topology Explorer</b><br/><br/>
@@ -67,21 +67,16 @@
       <br/><sub>5-tab terminal console with local daemon supervisor, Tailscale diagnostics, and unified logs</sub>
     </td>
     <td align="center" width="50%">
-      <b>Auth, OAuth &amp; Judge Bypass (<code>/login</code>)</b><br/><br/>
-      <img src="docs/assets/preview-login.jpg" alt="Sharedots Login and Judge Bypass" width="100%" />
-      <br/><sub>JWT + TOTP 2FA sign-in with Google/Apple OAuth and instant single-click Judge Bypass sandbox</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
       <b>Dynamic Per-Section Social OG Cards (<code>/api/og</code>)</b><br/><br/>
       <img src="docs/assets/preview-og-card.png" alt="Sharedots Dynamic Per-Section OG Social Preview" width="100%" />
       <br/><sub>Auto-generated 1200x630 OpenGraph preview cards tailored to each shared Help &amp; ML Guide section</sub>
     </td>
-    <td align="center" width="50%">
-      <b>Interactive Architecture Walkthrough (<code>/how-it-works</code>)</b><br/><br/>
-      <img src="docs/assets/preview-how-it-works.jpg" alt="Sharedots Interactive Architecture" width="100%" />
-      <br/><sub>Step-by-step interactive explainer covering the compute mesh, scheduling, and security</sub>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <b>Remote Suite Interactive Walkthrough (<code>/how-it-works</code>)</b><br/><br/>
+      <img src="docs/assets/preview-how-it-works.jpg" alt="Sharedots Remote Suite Architecture" width="60%" />
+      <br/><sub>Dedicated navbar tab showcasing Remote-Dots &amp; RemoteDots AI architecture, connectivity, and downloads</sub>
     </td>
   </tr>
 </table>
@@ -99,7 +94,7 @@
 | 5 | [🏛️ Core Compute Mesh Architecture](#-core-compute-mesh-architecture) | Control plane, data plane, scheduling, work-stealing, and lifecycle |
 | 6 | [🧠 Distributed ML &amp; Execution Engines](#-distributed-ml--execution-engines) | Pooled multi-machine ML training, Python `@remote`, WASI WASM, OCI |
 | 7 | [🔐 Wire Protocol &amp; Cryptographic Security](#-wire-protocol--cryptographic-security) | Zod schemas, 256 KB MsgPack frames, HMAC-SHA256, chunked HTTP artifacts |
-| 8 | [🖥️ Web Control Plane, Telemetry &amp; Auth/2FA](#-web-control-plane-telemetry--auth2fa) | Next.js `:3000`, Express/MongoDB `:8000`, TOTP 2FA, Judge & Demo modes |
+| 8 | [🖥️ Web Control Plane &amp; Live Telemetry](#-web-control-plane--live-telemetry) | Open-access Next.js `:3000` dashboard, live telemetry, and room controls |
 | 9 | [📦 Compiled Desktop Releases](#-compiled-desktop-releases) | Prebuilt Windows `x64` `.exe` &amp; `.msi` binaries in `compiled-apps/` |
 | 11 | [🔍 SEO &amp; Search Console Architecture](#-seo--search-console-architecture) | Next.js `sitemap.xml`, `robots.txt`, OpenGraph, Google verification |
 | 12 | [🗄️ Database Schemas (SQLite &amp; MongoDB)](#-database-schemas-sqlite--mongodb) | ER diagram and full specification across 7 SQLite + 5 MongoDB models |
@@ -451,63 +446,24 @@ Every WebSocket message uses a canonical MessagePack map envelope (`v: 1`, `id: 
 
 ---
 
-## 🖥️ Web Control Plane, Telemetry & Auth/2FA
+## 🖥️ Web Control Plane & Live Telemetry
 
-The web platform splits cleanly into the **Next.js 14 Control Plane (`apps/web-frontend`, port `3000`)** and the **Express + MongoDB Auth & Workspace Server (`apps/web-backend`, port `8000`)**.
+The web platform centers on the **open-access Next.js 14 Control Plane (`apps/web-frontend`, port `3000`)** — no login, OTP, or 2FA gatekeeping is required to inspect or manage your compute mesh.
 
-### 1. Three-Way Session Isolation & Telemetry Truthfulness
+### 1. Open-Access Telemetry & Disconnect Safety
 
-To ensure live cluster telemetry is never fabricated when workers are offline and evaluator demos never leak real user sessions, the dashboard enforces strict session isolation (`resolveAuthPresentation` in `apps/web-frontend/src/lib/demo-profile.ts`) and live disconnect safety:
+To ensure live cluster telemetry is never fabricated when workers are offline, `/dashboard` enforces live coordinator reachability checks and host-truthful telemetry enrichment:
 
 ```mermaid
 flowchart TD
-    REQ["Dashboard Load & 2.5s Telemetry Poll"] --> SESS{"Session Mode?"}
-    SESS -->|"Authenticated JWT"| USER["Real MongoDB Profile\nSaved Rooms + Real TOTP 2FA"]
-    SESS -->|"judgeMode=1 Cookie"| JUDGE["Judge Bypass Profile\njudge@sharedots.dev · Isolated"]
-    SESS -->|"Unauthenticated"| DEMO["Read-Only Guest Demo\nSharedots Demo"]
-
-    USER & JUDGE & DEMO --> COORD{"Coordinator\nReachable?"}
+    REQ["Dashboard Load & 2.5s Telemetry Poll"] --> COORD{"Coordinator\nReachable?"}
     COORD -->|"No / 503"| WIPE["online = false\nClear cached workers & jobs"]
     COORD -->|"Yes"| NODE{"Same Host as\nDashboard?"}
     NODE -->|"Yes"| HOST["Enrich via /api/host-telemetry\niGPU · RTX dGPU · Wi-Fi TX/RX · Disk · Handles"]
     NODE -->|"No Remote Host"| REMOTE["Render remote CPU, RAM, OS, Services\n& remote systemTelemetry only"]
 ```
 
-### 2. Authentication, Email OTP & TOTP 2FA Flows
-
-```mermaid
-sequenceDiagram
-    participant U as User Browser
-    participant FE as Next.js :3000
-    participant BE as Express Auth :8000
-    participant DB as MongoDB Atlas
-    participant MAIL as Resend Mailer
-
-    U->>FE: Sign up (/signup)
-    FE->>BE: POST /api/v1/auth/register
-    BE->>DB: Save User (bcrypt) + VerificationCode (EMAIL_VERIFICATION)
-    BE->>MAIL: Send verification email via Resend
-    U->>FE: Submit code (/confirm-account)
-    FE->>BE: POST /api/v1/auth/verify/email
-    BE->>DB: Mark isEmailVerified = true
-
-    U->>FE: Log in (/login)
-    FE->>BE: POST /api/v1/auth/login
-    alt 2FA Enabled
-        BE-->>FE: mfaRequired: true
-        U->>FE: Submit 6-digit TOTP or backup code (/verify-mfa)
-        FE->>BE: POST /api/v1/mfa/verify-login (speakeasy TOTP)
-    end
-    BE->>DB: Create Session (30d expiry)
-    BE-->>FE: Set HttpOnly accessToken (15m) + refreshToken (30d) cookies
-```
-
-<div align="center">
-  <img src="docs/assets/preview-login.jpg" alt="Sharedots Login, OAuth, and Judge Bypass Portal" width="88%" />
-  <br/><sub><code>/login</code> — Email/password JWT authentication, OAuth entrypoints, and isolated one-click Judge Bypass</sub>
-</div>
-
-### 3. Control Plane Surfaces & Alert Separation
+### 2. Control Plane Surfaces & Alert Separation
 
 | Surface / Tab | Purpose | Key Data & Controls |
 |:---|:---|:---|
@@ -556,13 +512,11 @@ The Next.js App Router frontend ([`apps/web-frontend`](apps/web-frontend)) imple
 
 | Route | Sitemap Priority | Robots Policy | Purpose |
 |:---|:---:|:---:|:---|
-| `/` | `1.0` | Allow | Compute Mesh landing, `#features`, `#platform`, `#download` binaries |
-| `/how-it-works` | `0.9` | Allow | Interactive RemoteDots AI architecture, 33 tools, skills & security |
-| `/animated-explainer` | `0.8` | Allow | GSAP ScrollTrigger & Lenis interactive workflow walkthrough |
-| `/signup` | `0.7` | Allow | Account registration & email verification entry |
-| `/login` | `0.6` | Allow | Account sign-in & Judge Bypass entry |
-| `/dashboard`, `/home`, `/sessions` | — | Disallow | Private mesh control plane & account session views |
-| `/api/*`, `/confirm-account`, `/forgot-password`, `/reset-password`, `/verify-mfa` | — | Disallow | Internal BFF proxy routes and one-time auth verification steps |
+| `/` | `1.0` | Allow | Compute Mesh landing, `#features`, `#platform` |
+| `/how-it-works` | `0.9` | Allow | Dedicated Remote Suite navbar tab (`Remote-Dots` & `RemoteDots AI`) + downloads |
+| `/animated-explainer` | `0.8` | Allow | Interactive workflow walkthrough |
+| `/dashboard` | `0.85` | Allow | Open-access mesh control plane & live telemetry |
+| `/api/*` | — | Disallow | Internal BFF proxy routes |
 
 ---
 
@@ -1287,22 +1241,16 @@ flowchart LR
 flowchart TB
     ROOT["RootLayout (layout.tsx)\nDM Sans · Providers · Metadata · SEO"]
     ROOT --> PUB["Public Pages\n/ · /how-it-works · /animated-explainer"]
-    ROOT --> AUTH["Auth Group (auth)\n/login · /signup · /confirm-account\n/forgot-password · /reset-password · /verify-mfa"]
-    ROOT --> CTRL["Control Plane\n/dashboard · /home · /sessions · /account"]
+    ROOT --> CTRL["Open Control Plane\n/dashboard"]
     ROOT --> BFF["Next.js BFF (/api/*)\n/host-telemetry · /local-daemon\n/local-logs · /coordinator/[...path]"]
 ```
 
 | Route Path | Access Mode | Primary Feature Modules (`apps/web-frontend/src/`) |
 |:---|:---|:---|
-| `/` | Public | Lenis smooth landing hero, `#features` compute overview, `#platform` showcase, `#download` edition cards, newsletter footer |
-| `/how-it-works` | Public | `RemoteDotsAnimatedExplainer`, `ConnectivitySection`, `FeaturesSection`, `AgentToolsSection`, `ModelProvidersSection`, `SkillsSection`, `SecuritySection`, `UseCasesSection` |
-| `/animated-explainer` | Public | Dedicated GSAP ScrollTrigger & Lenis interactive step-by-step RemoteDots AI walkthrough |
-| `/login` & `/signin` | Public | Email/password JWT login, OAuth entrypoints, and one-click **Judge Bypass** (`judgeMode=1`) |
-| `/signup` & `/confirm-account` | Public | Account creation with Resend email verification OTP |
-| `/forgot-password` & `/reset-password` | Public | Email token password recovery workflow |
-| `/verify-mfa` | MFA Step | 6-digit TOTP authenticator or single-use backup code verification |
-| `/dashboard` | Auth / Judge / Demo | Live cluster telemetry, iGPU/dGPU/Wi-Fi/TaskMgr charts, 3D Orbital Mesh, Job Shards, Benchmarks, `>_ Logs`, Alerts |
-| `/home`, `/account`, `/sessions` | Authenticated | Account security, TOTP 2FA setup/revocation, active multi-device session revocation, saved compute rooms |
+| `/` | Public | Native smooth-scroll landing hero, `#features` compute overview, `#platform` showcase, newsletter footer |
+| `/how-it-works` | Public | Remote Suite navbar tab (`RemoteDotsAnimatedExplainer`, `ConnectivitySection`, `FeaturesSection`, `DownloadSection`) |
+| `/animated-explainer` | Public | Dedicated interactive workflow walkthrough |
+| `/dashboard` | Open Access | Live cluster telemetry, iGPU/dGPU/Wi-Fi/TaskMgr charts, 3D Orbital Mesh, Job Shards, Benchmarks, `>_ Logs`, Alerts |
 
 ---
 

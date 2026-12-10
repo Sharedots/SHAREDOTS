@@ -20,7 +20,7 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var isMobile = window.matchMedia('(max-width: 768px)').matches;
   var ctx = canvas.getContext('2d');
-  var dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  var dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
   var W, H;
   var rafId = 0;
   var drawComplete = reduced;
