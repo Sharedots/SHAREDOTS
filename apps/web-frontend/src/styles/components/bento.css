@@ -812,50 +812,30 @@
   position: relative;
 }
 
-.homepage-v3 .wg-card--languages::after,
-.homepage-v3 .wg-card--accuracy::after,
-.homepage-v3 .wg-card--audio::after,
-.homepage-v3 .wg-card--infra::after,
-.homepage-v3 .wg-card--integrations::after {
-  content: '';
+.homepage-v3 .wg-card--languages .wg-card-visual,
+.homepage-v3 .wg-card--accuracy .wg-card-visual,
+.homepage-v3 .wg-card--audio .wg-card-visual,
+.homepage-v3 .wg-card--infra .wg-card-visual,
+.homepage-v3 .wg-card--integrations .wg-card-visual {
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: inherit;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  overflow: hidden;
   pointer-events: none;
-  filter: grayscale(1);
-  opacity: .8;
+  filter: saturate(0.45);
+  opacity: 0.88;
   transition: filter var(--duration-480) var(--ease-out),
               opacity var(--duration-480) var(--ease-out);
-  pointer-events: none;
 }
 
-.homepage-v3 .wg-card--languages:hover::after,
-.homepage-v3 .wg-card--accuracy:hover::after,
-.homepage-v3 .wg-card--audio:hover::after,
-.homepage-v3 .wg-card--infra:hover::after,
-.homepage-v3 .wg-card--integrations:hover::after {
-  filter: grayscale(0);
+.homepage-v3 .wg-card--languages:hover .wg-card-visual,
+.homepage-v3 .wg-card--accuracy:hover .wg-card-visual,
+.homepage-v3 .wg-card--audio:hover .wg-card-visual,
+.homepage-v3 .wg-card--infra:hover .wg-card-visual,
+.homepage-v3 .wg-card--integrations:hover .wg-card-visual {
+  filter: saturate(1.1);
   opacity: 1;
-}
-
-.homepage-v3 .wg-card--languages::after {
-  background-image: url('/images/Homepage/Why-Gladia_homepage-bento_1.png');
-}
-
-.homepage-v3 .wg-card--accuracy::after {
-  background-image: url('/images/Homepage/Why-Gladia_homepage-bento_2.png');
-}
-
-.homepage-v3 .wg-card--audio::after {
-  background-image: url('/images/Homepage/Why-Gladia_homepage-bento_3.png');
-}
-
-.homepage-v3 .wg-card--infra::after {
-  background-image: url('/images/Homepage/Why-Gladia_homepage-bento_4.png');
 }
 
 .homepage-v3 .wg-row--full {
@@ -865,10 +845,6 @@
 .homepage-v3 .wg-card--full {
   flex: 1;
   min-width: 0;
-}
-
-.homepage-v3 .wg-card--integrations::after {
-  background-image: url('/images/Homepage/Why-Gladia_homepage-bento_5.png');
 }
 
 @media (max-width: 960px) {

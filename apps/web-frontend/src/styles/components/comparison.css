@@ -19,12 +19,16 @@
   padding: 0;
 }
 
-.homepage-v3 .comparison-gladia-focus {
+.homepage-v3 .comparison-sharedots-focus {
   position: relative;
   width: 100%;
   box-sizing: border-box;
   /* Same 6+8+8 as the former .comparison-table-clip: keeps column math aligned. */
   padding: 6px 8px;
+}
+
+.homepage-v3 .comparison-table .table-cell.feature-col {
+  padding-right: 22px;
 }
 
 .homepage-v3 .comparison-table {
@@ -49,7 +53,7 @@
   border-bottom-right-radius: calc(var(--radius-2) - 1px);
 }
 
-.homepage-v3 .comparison-gladia-focus::before {
+.homepage-v3 .comparison-sharedots-focus::before {
   content: "";
   position: absolute;
   top: -6px;
@@ -59,20 +63,20 @@
   padding: 1px; /* thickness of the animated border — uniform on all sides */
   border-radius: 14px;
   /* Conic gradient starting at the top-left corner, clockwise. Color stops
-     are compressed into the 0°→--gladia-draw arc so the border is visually
-     "drawn" as --gladia-draw grows from 0 to 360deg. Beyond --gladia-draw
+     are compressed into the 0°→--sharedots-draw arc so the border is visually
+     "drawn" as --sharedots-draw grows from 0 to 360deg. Beyond --sharedots-draw
      the gradient is transparent, so the ring is hidden past the drawn arc.
-     When --gladia-draw reaches 360deg, the transparent stop width collapses
+     When --sharedots-draw reaches 360deg, the transparent stop width collapses
      to zero and the full blue→purple→blue ring is visible, with
-     --gladia-border-angle rotating the `from` angle for the shimmer loop. */
+     --sharedots-border-angle rotating the `from` angle for the shimmer loop. */
   background: conic-gradient(
-    from calc(315deg + var(--gladia-border-angle)),
+    from calc(315deg + var(--sharedots-border-angle)),
     rgba(59, 130, 246, 0.55) 0deg,
-    rgba(99, 102, 241, 0.55) calc(var(--gladia-draw) * 0.25),
-    rgba(168, 85, 247, 0.55) calc(var(--gladia-draw) * 0.5),
-    rgba(99, 102, 241, 0.55) calc(var(--gladia-draw) * 0.75),
-    rgba(59, 130, 246, 0.55) var(--gladia-draw),
-    transparent var(--gladia-draw) 360deg
+    rgba(99, 102, 241, 0.55) calc(var(--sharedots-draw) * 0.25),
+    rgba(168, 85, 247, 0.55) calc(var(--sharedots-draw) * 0.5),
+    rgba(99, 102, 241, 0.55) calc(var(--sharedots-draw) * 0.75),
+    rgba(59, 130, 246, 0.55) var(--sharedots-draw),
+    transparent var(--sharedots-draw) 360deg
   );
   /* Mask-composite trick: keep only the 1.5px padding ring visible so the
      gradient shows as a border while the interior stays fully transparent. */
@@ -88,27 +92,27 @@
   z-index: 2;
   opacity: 1;
   visibility: visible;
-  animation: gladia-col-border 5s linear infinite;
+  animation: sharedots-col-border 5s linear infinite;
 }
 
-.homepage-v3 .comparison-section.reveal.is-visible .comparison-gladia-focus::before {
+.homepage-v3 .comparison-section.reveal.is-visible .comparison-sharedots-focus::before {
   animation:
-    gladia-col-border 5s linear infinite,
-    gladia-col-draw 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.45s forwards;
+    sharedots-col-border 5s linear infinite,
+    sharedots-col-draw 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.45s forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .homepage-v3 .comparison-gladia-focus::before {
+  .homepage-v3 .comparison-sharedots-focus::before {
     opacity: 1;
     visibility: visible;
     animation: none;
-    --gladia-draw: 360deg;
+    --sharedots-draw: 360deg;
   }
-  .homepage-v3 .comparison-section.reveal.is-visible .comparison-gladia-focus::before {
+  .homepage-v3 .comparison-section.reveal.is-visible .comparison-sharedots-focus::before {
     opacity: 1;
     visibility: visible;
     animation: none;
-    --gladia-draw: 360deg;
+    --sharedots-draw: 360deg;
   }
 }
 
