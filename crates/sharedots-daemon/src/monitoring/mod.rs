@@ -1,4 +1,3 @@
-use crate::hardware::discover_all_gpus;
 use crate::protocol::{
     DiskTelemetry, GpuAdapterTelemetry, HostProcessInfo, HostServiceInfo, NetworkTelemetry,
     SystemTelemetry, TaskManagerDetails,
@@ -116,6 +115,7 @@ fn parse_nvidia_csv_lines(lines: &[String]) -> Vec<NvidiaCsvRow> {
         .collect()
 }
 
+#[cfg(not(target_os = "windows"))]
 fn probe_nvidia_adapters() -> Vec<GpuAdapterTelemetry> {
     let mut cmd = Command::new("nvidia-smi");
     cmd.args([
