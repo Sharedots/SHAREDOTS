@@ -84,7 +84,8 @@ plans/
 
 # Logs & Diagnostics
 *.log
-logs/
+/logs/
+!apps/web-frontend/src/features/logs/
 *-audit.json
 npm-debug.log*
 yarn-debug.log*
