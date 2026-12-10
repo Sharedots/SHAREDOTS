@@ -4,9 +4,9 @@
 
 # SHAREDOTS
 
-### *Unified Distributed Compute Fabric, Distributed ML Execution Mesh & 60fps P2P Remote Control Plane*
+### *Unified Distributed Compute Fabric & Distributed ML Execution Mesh*
 
-> **Pool idle CPU, RAM, and GPU across laptops, workstations, and cloud nodes into one fault-tolerant execution cluster — paired with hardware-encoded Remote-Dots desktop streaming and autonomous RemoteDots AI control.**
+> **Pool idle CPU, RAM, and GPU across laptops, workstations, and cloud nodes into one fault-tolerant execution cluster — powered by a Rust & Wasmtime worker daemon, `@remote` Python/TS SDKs, Next.js Control Plane, Ink TUI, and `@sharedots/desktop` Tauri app.**
 
 ---
 
@@ -24,10 +24,9 @@
 [![Wasmtime](https://img.shields.io/badge/Wasmtime-WASI_Sandbox-6935D3?style=for-the-badge&logo=webassembly&logoColor=white)](engines/wasm)
 [![SQLite](https://img.shields.io/badge/SQLite-WAL_State-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](apps/coordinator/src/storage/sqlite.ts)
 [![MessagePack](https://img.shields.io/badge/MsgPack-256KB_Frames-10B981?style=for-the-badge&logo=protocol&logoColor=white)](packages/protocol)
-[![Tauri](https://img.shields.io/badge/Tauri-2.0_NSIS-24C8DB?style=for-the-badge&logo=tauri&logoColor=white)](services/remotedots-ai/remotedots-ai-desktop)
-[![Expo](https://img.shields.io/badge/Expo-SDK_55_Android-000020?style=for-the-badge&logo=expo&logoColor=white)](services/remotedots-ai/remotedots-ai-mobile)
+[![Tauri](https://img.shields.io/badge/Tauri-2.0_Desktop-24C8DB?style=for-the-badge&logo=tauri&logoColor=white)](apps/desktop)
 [![Tailscale](https://img.shields.io/badge/Tailscale-WireGuard_Mesh-243C4F?style=for-the-badge&logo=tailscale&logoColor=white)](docs/04_MULTI_DEVICE.md)
-[![Git LFS](https://img.shields.io/badge/Git_LFS-Compiled_Binaries-F64935?style=for-the-badge&logo=gitlfs&logoColor=white)](compiled_apps/README.md)
+[![Compiled Apps](https://img.shields.io/badge/Compiled_Apps-Windows_x64-059669?style=for-the-badge&logo=windows&logoColor=white)](compiled-apps/README.md)
 
 </div>
 
@@ -35,7 +34,7 @@
 
 ## 👀 Platform Previews
 
-> Live captures from [`https://sharedots.vercel.app/`](https://sharedots.vercel.app/), the Ink v5 Terminal UI (`apps/tui`), and compiled RemoteDots AI Android builds.
+> Live captures from [`https://sharedots.vercel.app/`](https://sharedots.vercel.app/) and the Ink v5 Terminal UI (`apps/tui`).
 
 <table>
   <tr>
@@ -64,38 +63,14 @@
   </tr>
   <tr>
     <td align="center" width="50%">
-      <b>Dual-Edition Download Matrix (<code>/#download</code>)</b><br/><br/>
-      <img src="docs/assets/preview-downloads.jpg" alt="Sharedots Download Matrix" width="100%" />
-      <br/><sub>Staged Windows (.exe) & Android (.apk) builds for Standard Remote-Dots and Pro RemoteDots AI</sub>
-    </td>
-    <td align="center" width="50%">
-      <b>RemoteDots AI Interactive Walkthrough (<code>/how-it-works</code>)</b><br/><br/>
-      <img src="docs/assets/preview-how-it-works.jpg" alt="RemoteDots AI Interactive Architecture" width="100%" />
-      <br/><sub>Step-by-step interactive explainer covering 33 agent tools, CLI proxy, vision, and security</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
       <b>Ink v5 Terminal UI &amp; Multi-Stream Log Bridge</b><br/><br/>
       <img src="docs/assets/preview-tui.jpg" alt="Sharedots Ink TUI Multi-Stream Logs" width="100%" />
       <br/><sub>5-tab terminal console with local daemon supervisor, Tailscale diagnostics, and unified logs</sub>
     </td>
     <td align="center" width="50%">
-      <b>RemoteDots AI Android Virtual Joystick</b><br/><br/>
-      <img src="services/remotedots-ai/media/images/manual_control.jpg" alt="RemoteDots AI Android Manual Control" width="100%" />
-      <br/><sub>Landscape WebRTC + Tailscale mobile overlay with 30fps cursor joystick, L/R drag, and hotkeys</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
       <b>Auth, OAuth &amp; Judge Bypass (<code>/login</code>)</b><br/><br/>
       <img src="docs/assets/preview-login.jpg" alt="Sharedots Login and Judge Bypass" width="100%" />
       <br/><sub>JWT + TOTP 2FA sign-in with Google/Apple OAuth and instant single-click Judge Bypass sandbox</sub>
-    </td>
-    <td align="center" width="50%">
-      <b>RemoteDots AI Split-View (Desktop + Agent)</b><br/><br/>
-      <img src="services/remotedots-ai/media/images/landscape_split_view.jpg" alt="RemoteDots AI Landscape Split View" width="100%" />
-      <br/><sub>Simultaneous live Windows desktop stream over LAN/Tailscale paired with multi-model AI chat</sub>
     </td>
   </tr>
   <tr>
@@ -105,9 +80,9 @@
       <br/><sub>Auto-generated 1200x630 OpenGraph preview cards tailored to each shared Help &amp; ML Guide section</sub>
     </td>
     <td align="center" width="50%">
-      <b>Autonomous AI Session History &amp; Tool Audit</b><br/><br/>
-      <img src="services/remotedots-ai/media/images/session_history_1.jpg" alt="RemoteDots AI Session History and Tool Breakdown" height="270" />
-      <br/><sub>Per-session timeline with tool-call breakdown (GUI, CLI, screen, file edits) and search filters</sub>
+      <b>Interactive Architecture Walkthrough (<code>/how-it-works</code>)</b><br/><br/>
+      <img src="docs/assets/preview-how-it-works.jpg" alt="Sharedots Interactive Architecture" width="100%" />
+      <br/><sub>Step-by-step interactive explainer covering the compute mesh, scheduling, and security</sub>
     </td>
   </tr>
 </table>
@@ -118,16 +93,15 @@
 
 | # | Section | Scope |
 |:---:|:---|:---|
-| 1 | [👀 Platform Previews](#-platform-previews) | Live captures across web, 3D mesh, TUI, downloads, and Android |
+| 1 | [👀 Platform Previews](#-platform-previews) | Live captures across web, 3D mesh, and Ink TUI |
 | 2 | [🌍 Why Sharedots — Open-Source Vision &amp; Thesis](#-why-sharedots--open-source-vision--thesis) | Problem statement, open-source principles, and unified compute+control goal |
 | 3 | [📊 Feasibility, Economic &amp; Technical Viability](#-feasibility-economic--technical-viability) | Cost comparison, fault tolerance, sandbox safety, and production viability |
-| 4 | [🚀 Step-by-Step Installation &amp; Usage Playbook](#-step-by-step-installation--usage-playbook) | Zero-to-cluster guide for prebuilt APK/EXE, CLI/TUI, and multi-device ML |
+| 4 | [🚀 Step-by-Step Installation &amp; Usage Playbook](#-step-by-step-installation--usage-playbook) | Zero-to-cluster guide for Desktop App, CLI/TUI, and multi-device ML |
 | 5 | [🏛️ Core Compute Mesh Architecture](#-core-compute-mesh-architecture) | Control plane, data plane, scheduling, work-stealing, and lifecycle |
 | 6 | [🧠 Distributed ML &amp; Execution Engines](#-distributed-ml--execution-engines) | Pooled multi-machine ML training, Python `@remote`, WASI WASM, OCI |
 | 7 | [🔐 Wire Protocol &amp; Cryptographic Security](#-wire-protocol--cryptographic-security) | Zod schemas, 256 KB MsgPack frames, HMAC-SHA256, chunked HTTP artifacts |
 | 8 | [🖥️ Web Control Plane, Telemetry &amp; Auth/2FA](#-web-control-plane-telemetry--auth2fa) | Next.js `:3000`, Express/MongoDB `:8000`, TOTP 2FA, Judge & Demo modes |
-| 9 | [🤖 Remote-Dots &amp; RemoteDots AI Subsystems](#-remote-dots--remotedots-ai-subsystems) | Standard 60fps P2P streaming vs. Pro autonomous AI desktop/mobile control |
-| 10 | [📦 Compiled Releases &amp; Binary Matrix (APK &amp; EXE)](#-compiled-releases--binary-matrix-apk--exe) | Exact APK/EXE versions, ABIs, SHA-256 checksums, GitHub Release links |
+| 9 | [📦 Compiled Desktop Releases](#-compiled-desktop-releases) | Prebuilt Windows `x64` `.exe` &amp; `.msi` binaries in `compiled-apps/` |
 | 11 | [🔍 SEO &amp; Search Console Architecture](#-seo--search-console-architecture) | Next.js `sitemap.xml`, `robots.txt`, OpenGraph, Google verification |
 | 12 | [🗄️ Database Schemas (SQLite &amp; MongoDB)](#-database-schemas-sqlite--mongodb) | ER diagram and full specification across 7 SQLite + 5 MongoDB models |
 | 13 | [📡 Complete API Reference](#-complete-api-reference) | Coordinator `:4000`, Auth `:8000`, and Next.js `:3000` BFF endpoints |
@@ -139,15 +113,13 @@
 | 19 | [⚙️ Rust Daemon Internals &amp; Sandbox Isolation](#-rust-daemon-internals--sandbox-isolation) | 22-module Rust worker crate, Wasmtime WASI bounds, and OCI isolation |
 | 20 | [🧭 Coordinator &amp; Auth Backend Internals](#-coordinator--auth-backend-internals) | Coordinator subsystems, Express middleware stack, and security controls |
 | 21 | [🛠️ Operational Runbooks &amp; Troubleshooting](#-operational-runbooks--troubleshooting) | Multi-device Tailscale mesh, Render vs. local, and daemon diagnostics |
-| 22 | [📜 Protocol JSON Schemas &amp; Golden Fixtures](#-protocol-json-schemas--golden-fixtures) | All 22 Zod-generated schemas and TypeScript/Rust MsgPack parity fixtures |
-| 23 | [📱 RemoteDots AI Agent Tools &amp; Mobile Specs](#-remotedots-ai-agent-tools--mobile-specs) | 33 automation tools, 5 screen layouts, vision/STT backends, and safety rules |
+| 21 | [📜 Protocol JSON Schemas &amp; Golden Fixtures](#-protocol-json-schemas--golden-fixtures) | All 22 Zod-generated schemas and TypeScript/Rust MsgPack parity fixtures |
 | 24 | [📁 Workspace Packages, Scripts &amp; Port Matrix](#-workspace-packages-scripts--port-matrix) | Full pnpm/Cargo workspace inventory, npm scripts, and port allocation |
 | 25 | [🌐 Cross-Machine Tailscale Mesh Architecture](#-cross-machine-tailscale-mesh-architecture) | Zero-port-forward multi-laptop networking and peer latency diagnostics |
 | 26 | [🧩 Web Frontend App Router &amp; Component Tree](#-web-frontend-app-router--component-tree) | Complete Next.js 14 page map, auth routes, and dashboard modules |
 | 27 | [✅ End-to-End 8-Step Acceptance Pipeline](#-end-to-end-8-step-acceptance-pipeline) | Exact automated verification sequence in `scripts/e2e.sh` |
-| 28 | [💾 Artifact Store, LRU Cache &amp; Range Resume](#-artifact-store-lru-cache--range-resume) | Chunked SHA-256 data plane, TTL eviction, and worker disk cache |
-| 29 | [🎛️ Mobile AI Settings &amp; Subscription Routing](#-mobile-ai-settings--subscription-routing) | Dual-model SUB routing, vision backends, and mobile UI previews |
-| 30 | [🛡️ Audit Scorecard &amp; Production Hardening](#-audit-scorecard--production-hardening) | Security checklist, SSRF/secret hygiene, and deployment gates |
+| 27 | [💾 Artifact Store, LRU Cache &amp; Range Resume](#-artifact-store-lru-cache--range-resume) | Chunked SHA-256 data plane, TTL eviction, and worker disk cache |
+| 28 | [🛡️ Audit Scorecard &amp; Production Hardening](#-audit-scorecard--production-hardening) | Security checklist, SSRF/secret hygiene, and deployment gates |
 | 31 | [📄 Declarative `JobSpec v1` Contract](#-declarative-jobspec-v1-contract) | Exact runtime enums, execution strategies, resource bounds, and retry limits |
 | 32 | [🧪 Verified Host &amp; Toolchain Matrix](#-verified-host--toolchain-matrix) | Tested OS, compiler, runtime, and Android/Windows build toolchains |
 | 33 | [🗺️ Roadmap, Governance &amp; Contributors](#-roadmap-governance--contributors) | Milestones M0–M14, security/privacy policies, and core engineering team |
@@ -201,24 +173,15 @@ flowchart LR
 
 ## 🚀 Step-by-Step Installation & Usage Playbook
 
-Choose **Track A** (prebuilt `.exe` & `.apk` installers in 60 seconds), **Track B** (full distributed compute mesh & ML from source), or combine both across your devices.
+Choose **Track A** (prebuilt `@sharedots/desktop` Windows `.exe` / `.msi` in `compiled-apps/`), **Track B** (full distributed compute mesh & ML from source), or **Track C** (ML Workspace / Kaggle quick-test).
 
-### Track A — Prebuilt Desktop & Android Installers (60-Second Setup)
+### Track A — Prebuilt `@sharedots/desktop` (Windows `x64`)
 
-```mermaid
-flowchart LR
-    A["1. Download Binary\n/#download or GitHub Releases"] --> B["2. Install Host (.exe)\nRemote-Dots or RemoteDots AI"]
-    B --> C["3. Install Mobile (.apk)\nAndroid 8.0+ Biometric Lock"]
-    C --> D["4. Pair via QR / Code\nLAN · Tailscale · Tunnel"]
-    D --> E["5. Operate Desktop\n60fps Trackpad or AI + Joystick"]
-```
+Prebuilt Windows binaries are tracked directly in [`compiled-apps/desktop/windows-x64/`](compiled-apps/desktop/windows-x64):
+- **Portable Executable**: `sharedots-desktop.exe`
+- **Windows Installer**: `Sharedots-Desktop_0.1.0_x64_en-US.msi`
 
-| Step | Standard Remote-Dots (`v1.5.3`) | RemoteDots AI Pro (`0.1.0-alpha.*`) |
-|:---:|:---|:---|
-| **1. Install Windows Host** | Run [`Remote-Dots-Setup.exe`](https://github.com/Sharedots/SHAREDOTS/releases/download/remote-dots-v1.5.3/Remote-Dots-Setup.exe) (installs to `%LOCALAPPDATA%\Programs\Remote-Dots` + optional Windows Service) | Run [`RemoteDots-AI-Desktop-Setup.exe`](https://github.com/Sharedots/SHAREDOTS/releases/download/remotedots-ai-desktop-v0.1.0-alpha.4/RemoteDots-AI-Desktop-Setup.exe) (or Beta) and wait until server status shows **Running** |
-| **2. Configure Auth / AI** | Set permanent access password or accept one-time session confirmation | Open Desktop **Settings** -> paste API key **OR** click **Start** beside `Claude` (`:3456`), `Gemini` (`:3457`), or `Codex` (`:3458`) CLI proxy |
-| **3. Install Android APK** | Sideload [`sharedots-remote-android.apk`](https://github.com/Sharedots/SHAREDOTS/releases/download/remote-dots-v1.5.3/sharedots-remote-android.apk) (`io.sharedots.remote`) | Sideload [`remotedots-ai-mobile.apk`](https://github.com/Sharedots/SHAREDOTS/releases/download/remotedots-ai-mobile-v0.1.0-alpha.3/remotedots-ai-mobile.apk) (`com.remotedots.ai.mobile`) |
-| **4. Pair & Operate** | Enter peer ID + password for 60fps direct touch/trackpad control | Scan Desktop **Home** QR (or **Temp QR**), toggle **SUB** mode if using CLI proxy, speak/type prompts or rotate to Landscape for Virtual Joystick |
+> **Segregated Sister Projects:** P2P Remote Desktop ([`Sharedots/Remote-Dots`](https://github.com/Sharedots/Remote-Dots)) and Autonomous AI Control ([`Sharedots/Remote-Dots-AI`](https://github.com/Sharedots/Remote-Dots-AI)) live in their own dedicated organization repositories.
 
 ### Track B — Full Distributed Compute Mesh from Source (Step-by-Step)
 
@@ -560,100 +523,19 @@ sequenceDiagram
 
 ---
 
-## 🤖 Remote-Dots & RemoteDots AI Subsystems
+## 📦 Compiled Desktop Releases
 
-Alongside the distributed compute mesh, Sharedots ships two complementary **peer-to-peer remote workstation suites** under `services/` — cleanly separated into **Standard Remote-Dots** (direct ultra-low-latency desktop control) and **RemoteDots AI** (autonomous voice/text AI workstation execution + landscape virtual joystick):
+Prebuilt binaries for \@sharedots/desktop\ are stored in [\compiled-apps/\](compiled-apps/README.md) and published on [**GitHub Releases**](https://github.com/Sharedots/SHAREDOTS/releases).
 
-### 1. Edition Comparison
+| Product & Platform | Binary Filename | Version | Format | Location |
+|:---|:---|:---|:---|:---|
+| **Sharedots Desktop (Portable)** | \sharedots-desktop.exe\ | \0.1.0\ | Windows d\ | [\compiled-apps/desktop/windows-x64/sharedots-desktop.exe\](compiled-apps/desktop/windows-x64/sharedots-desktop.exe) |
+| **Sharedots Desktop (Installer)** | \Sharedots-Desktop_0.1.0_x64_en-US.msi\ | \0.1.0\ | Windows d\ MSI | [\compiled-apps/desktop/windows-x64/Sharedots-Desktop_0.1.0_x64_en-US.msi\](compiled-apps/desktop/windows-x64/Sharedots-Desktop_0.1.0_x64_en-US.msi) |
 
-| Dimension | Standard Edition (`Remote-Dots`) | Pro Edition (`RemoteDots AI`) |
-|:---|:---|:---|
-| **Primary Engine** | `services/rustdesk` (Rust + Flutter, AGPL-3.0) | `services/remotedots-ai` (Tauri 2 + Python + Node + Expo SDK 55, MIT) |
-| **Interaction Model** | Classic direct touch / laptop-style trackpad + pinch-to-zoom | Voice & chat AI agent + landscape virtual joystick controller (`ManualControlOverlay`) |
-| **Video & Transport** | 60fps P2P streaming (`NVENC` / `AMF` / `QSV`) | Low-latency WebRTC video + Cloudflare Tunnel / LAN / Tailscale signaling |
-| **AI & Automation** | None (pure low-overhead remote desktop) | **33+ Agent Tools**: CLI execution, OmniParser + PyAutoGUI vision, Gemini Computer Use, Accessibility Tree, PinchTab Chrome control, Dual-Tool safety evaluator |
-| **Subscription Proxy (`SUB`)** | Not applicable | Local CLI OAuth proxy (`remotedots-ai-cli-proxy`) for **Claude** (`:3456`), **Gemini** (`:3457`), and **OpenAI Codex** (`:3458`) — no API key needed |
-| **Security & Privacy** | Unattended Windows service (UAC/lock screen), Android MPIN & biometrics | Biometric/PIN app lock, temporary one-off QR pairing, PIN-locked **Away Mode** privacy screen, risky command approval prompts |
-| **Desktop / Mobile Targets** | `Remote-Dots-Setup.exe`, `sharedots-remote-win64.zip`, `sharedots-remote-android.apk` | `RemoteDots-AI-Desktop-Setup.exe`, `RemoteDots-AI-Desktop-Beta-Setup.exe`, `remotedots-ai-mobile.apk` |
-
-### 2. RemoteDots AI System Architecture
-
-```mermaid
-flowchart LR
-    subgraph PHONE["Mobile Client — Expo SDK 55 / RN 0.83"]
-        CHAT["Voice / Chat Thread\nSTT: Gemini · Whisper · OpenRouter"]
-        JOY["Landscape Joystick Overlay\n30fps Cursor · L/R Drag · Hotkeys"]
-        SUB_UI["SUB Mode Selector\nConversation + Execution Models"]
-    end
-
-    subgraph HOST["Windows Host — Tauri 2 NSIS Bundle"]
-        SRV["remotedots-ai-server\nWebRTC · Tunnel · Safety Evaluator"]
-        VISION["Vision Grounding\nOmniParser · PyAutoGUI · A11y Tree"]
-        CHROME["PinchTab Browser\nAutomated Chrome Actions"]
-        PROXY["remotedots-ai-cli-proxy\nClaude :3456 · Gemini :3457 · Codex :3458"]
-    end
-
-    CHAT & SUB_UI -->|"Encrypted WebRTC / HTTPS Tunnel"| SRV
-    JOY -->|"30fps Input Events"| SRV
-    SRV --> VISION & CHROME & PROXY
-```
-
-### 3. RemoteDots AI Subscription Proxy Ports & Vision Backends
-
-| Component | Port / Backend | Capabilities & Configuration |
-|:---|:---|:---|
-| <img src="https://img.shields.io/badge/-Anthropic_Claude-CC785C?logo=anthropic&logoColor=white&style=flat-square" height="20"/> **Claude CLI Proxy** | `localhost:3456` | Routes `SUB` mode requests through authenticated `claude` CLI login (Claude Sonnet / Opus) |
-| <img src="https://img.shields.io/badge/-Google_Gemini-4285F4?logo=googlegemini&logoColor=white&style=flat-square" height="20"/> **Gemini CLI Proxy** | `localhost:3457` | Routes `SUB` mode requests through authenticated `gemini` CLI login (Gemini 2.5 / 3 Flash) |
-| <img src="https://img.shields.io/badge/-OpenAI_Codex-412991?logo=openai&logoColor=white&style=flat-square" height="20"/> **OpenAI Codex Proxy** | `localhost:3458` | Reads active model slug from `~/.codex/config.toml` (fallback `~/.codex/models_cache.json`) with dynamic model lookup & tool-call routing |
-| <img src="https://img.shields.io/badge/-Vision_Grounding-7C3AED?logo=opencv&logoColor=white&style=flat-square" height="20"/> **Vision Grounding** | `OmniParser + PyAutoGUI` / `Gemini Computer Use` / `Accessibility Tree` | Inspects screen coordinates and UI elements even when CLI proxy text sessions run in `NO VISION` mode |
-| <img src="https://img.shields.io/badge/-Built--in_Skills-059669?logo=probot&logoColor=white&style=flat-square" height="20"/> **Built-in Skills** | `Skills` tab on Desktop | `ide-chat`, `web-research`, `office-documents`, `cli-command-patterns`, and `skill-authoring` |
-
----
-
-## 📦 Compiled Releases & Binary Matrix (APK & EXE)
-
-All prebuilt Windows installers (`.exe`), portable archives (`.zip`), and signed Android builds (`.apk`) are stored via **Git LFS** inside [`compiled_apps/`](compiled_apps/README.md), mirrored to [`apps/web-frontend/public/downloads/`](apps/web-frontend/public/downloads/) for `/#download`, and published as versioned [**GitHub Releases**](https://github.com/Sharedots/SHAREDOTS/releases).
-
-### 1. Complete Release & Version Matrix
-
-| Product & Platform | Binary Filename | Version / Build | Package ID / Arch | Size | Direct GitHub Release |
-|:---|:---|:---|:---|---:|:---|
-| <img src="https://img.shields.io/badge/-Windows_x64-0078D4?logo=windows&logoColor=white&style=flat-square" height="20"/> **Remote-Dots Installer** | `Remote-Dots-Setup.exe` | `v1.5.3` | Windows `x64` SFX Installer | 31.37 MiB | [![Download](https://img.shields.io/badge/Download-v1.5.3_.exe-0F172A?style=flat-square&logo=github)](https://github.com/Sharedots/SHAREDOTS/releases/download/remote-dots-v1.5.3/Remote-Dots-Setup.exe) |
-| <img src="https://img.shields.io/badge/-Windows_Portable-0078D4?logo=windows&logoColor=white&style=flat-square" height="20"/> **Remote-Dots Portable** | `sharedots-remote-win64.zip` | `v1.5.3` | Windows `x64` Portable ZIP | 31.11 MiB | [![Download](https://img.shields.io/badge/Download-v1.5.3_.zip-0F172A?style=flat-square&logo=github)](https://github.com/Sharedots/SHAREDOTS/releases/download/remote-dots-v1.5.3/sharedots-remote-win64.zip) |
-| <img src="https://img.shields.io/badge/-Android_APK-3DDC84?logo=android&logoColor=black&style=flat-square" height="20"/> **Remote-Dots Mobile** | `sharedots-remote-android.apk` | `v1.5.3` (`code 71`) | `io.sharedots.remote` · `arm64-v8a` | 28.40 MiB | [![Download](https://img.shields.io/badge/Download-v1.5.3_.apk-16A34A?style=flat-square&logo=android&logoColor=white)](https://github.com/Sharedots/SHAREDOTS/releases/download/remote-dots-v1.5.3/sharedots-remote-android.apk) |
-| <img src="https://img.shields.io/badge/-Tauri_2_NSIS-24C8DB?logo=tauri&logoColor=black&style=flat-square" height="20"/> **RemoteDots AI (Stable)** | `RemoteDots-AI-Desktop-Setup.exe` | `v0.1.0-alpha.4` | Windows `x64` NSIS | 47.04 MiB | [![Download](https://img.shields.io/badge/Download-alpha.4_.exe-7C3AED?style=flat-square&logo=github)](https://github.com/Sharedots/SHAREDOTS/releases/download/remotedots-ai-desktop-v0.1.0-alpha.4/RemoteDots-AI-Desktop-Setup.exe) |
-| <img src="https://img.shields.io/badge/-Tauri_2_Beta-7C3AED?logo=tauri&logoColor=white&style=flat-square" height="20"/> **RemoteDots AI (Beta)** | `RemoteDots-AI-Desktop-Beta-Setup.exe` | `v0.1.0-alpha.4-beta` | Windows `x64` NSIS | 47.05 MiB | [![Download](https://img.shields.io/badge/Download-alpha.4--beta_.exe-6D28D9?style=flat-square&logo=github)](https://github.com/Sharedots/SHAREDOTS/releases/download/remotedots-ai-desktop-v0.1.0-alpha.4/RemoteDots-AI-Desktop-Beta-Setup.exe) |
-| <img src="https://img.shields.io/badge/-Expo_Universal_APK-000020?logo=expo&logoColor=white&style=flat-square" height="20"/> **RemoteDots AI Mobile** | `remotedots-ai-mobile.apk` | `v0.1.0-alpha.3` (`code 1`) | `com.remotedots.ai.mobile` · 4-ABI | 164.39 MiB | [![Download](https://img.shields.io/badge/Download-alpha.3_.apk-7C3AED?style=flat-square&logo=android&logoColor=white)](https://github.com/Sharedots/SHAREDOTS/releases/download/remotedots-ai-mobile-v0.1.0-alpha.3/remotedots-ai-mobile.apk) |
-| <img src="https://img.shields.io/badge/-Tauri_2_NSIS-24C8DB?logo=tauri&logoColor=black&style=flat-square" height="20"/> **Sharedots Desktop** | `Sharedots-Desktop-Setup.exe` | `v0.1.0` | `com.sharedots.desktop` · `x64` NSIS | 5.91 MiB | [![Download](https://img.shields.io/badge/Download-v0.1.0_.exe-059669?style=flat-square&logo=github)](https://github.com/Sharedots/SHAREDOTS/releases/download/v0.1.0/Sharedots-Desktop-Setup.exe) |
-| <img src="https://img.shields.io/badge/-Rust_Daemon_CLI-CE422B?logo=rust&logoColor=white&style=flat-square" height="20"/> **Sharedots Daemon** | `sharedots-daemon-win64.zip` | `v0.1.0` | Windows `x64` Release Binary | 6.69 MiB | [![Download](https://img.shields.io/badge/Download-v0.1.0_.zip-CE422B?style=flat-square&logo=rust&logoColor=white)](https://github.com/Sharedots/SHAREDOTS/releases/download/v0.1.0/sharedots-daemon-win64.zip) |
-
-> **Unified Platform Release:** All 8 binaries plus [`SHA256SUMS.txt`](compiled_apps/SHA256SUMS.txt) are also bundled in the latest release [**`v0.1.0`**](https://github.com/Sharedots/SHAREDOTS/releases/tag/v0.1.0).
-
-### 2. Cryptographic Verification (`SHA-256`) & Web Download Overrides
-
-| Binary | Full SHA-256 Digest | Web Download Route | Environment CDN Override |
-|:---|:---|:---|:---|
-| `Remote-Dots-Setup.exe` | `e1b17623b3e8df8c30337f4b10893301eed514d5ea862961af6caacf468e761c` | `/downloads/Remote-Dots-Setup.exe` | `NEXT_PUBLIC_WINDOWS_DOWNLOAD_URL` |
-| `sharedots-remote-win64.zip` | `8b9f9be54f9f63353d85002c47db800cabe3b0ce1e08045bc7b14ed15320ffa1` | *(Release / Repo LFS)* | — |
-| `sharedots-remote-android.apk` | `ec6ee9fd8c00cb67da2aed16840f264c0b99f7a9ad780d3ed3435a09335da29b` | `/downloads/sharedots-remote-android.apk` | `NEXT_PUBLIC_ANDROID_DOWNLOAD_URL` |
-| `RemoteDots-AI-Desktop-Setup.exe` | `46344b518b5821dbab5282ff1a0d95d5c7fbe809e410d20b5863bf8976961639` | `/downloads/RemoteDots-AI-Desktop-Setup.exe` | `NEXT_PUBLIC_AI_WINDOWS_STABLE_DOWNLOAD_URL` |
-| `RemoteDots-AI-Desktop-Beta-Setup.exe` | `490be1adc3e34258b16c7174592ead2653a8166a1714e8a2529efa6997fb1e82` | `/downloads/RemoteDots-AI-Desktop-Beta-Setup.exe` | `NEXT_PUBLIC_AI_WINDOWS_BETA_DOWNLOAD_URL` |
-| `remotedots-ai-mobile.apk` | `bede358c2182be4a546f077ee82a1c63790e893803cd7a7dc467e3862547e8f5` | `/downloads/remotedots-ai-mobile.apk` | `NEXT_PUBLIC_AI_ANDROID_DOWNLOAD_URL` |
-| `Sharedots-Desktop-Setup.exe` | `b201a836b694a1272dd4ffd64c7afd7b781bb6e275f89b65277adc242fae7c38` | *(Release / Repo LFS)* | — |
-| `sharedots-daemon-win64.zip` | `585e45a52fe06015c47d0dda033e31738484aa9525aff3d4c62a1004bd3b28fb` | *(Release / Repo LFS)* | — |
-
-### 3. Rebuilding & Re-Staging Installers
-
-```powershell
-# Re-stage Standard Remote-Dots Windows & Android artifacts into compiled_apps/ & public/downloads/
-pnpm remote:stage
-
-# Verify binary integrity against SHA256SUMS.txt
-sha256sum -c compiled_apps/SHA256SUMS.txt
-```
-
-> For rebuilding **RemoteDots AI Desktop (Tauri 2 NSIS)** and **RemoteDots AI Mobile (Expo SDK 55 Universal APK)** on Windows with JDK 17 and NDK `27.1.12297006`, see [`docs/10_REMOTEDOTS_AI_GUIDE.md`](docs/10_REMOTEDOTS_AI_GUIDE.md#3-how-to-update--rebuild-properly).
-
+\\powershell
+# Rebuild @sharedots/desktop MSI & EXE on Windows
+pnpm --filter @sharedots/desktop tauri build --bundles msi
+\
 ---
 
 ## 🔍 SEO & Search Console Architecture
@@ -1017,11 +899,7 @@ sharedots/
 │   ├── cli/                              # sharedots CLI + fallback node-worker
 │   └── sdk-python/                       # Python SDK (@client.remote · .map() · .local() · gather)
 │
-├── services/
-│   ├── rustdesk/                         # Standard Remote-Dots P2P desktop & Android source (v1.5.3)
-│   └── remotedots-ai/                    # RemoteDots AI (server, cli-proxy, Tauri desktop, Expo mobile)
-│
-├── compiled_apps/                        # Git LFS compiled .exe, .apk, .zip + SHA256SUMS.txt
+├── compiled-apps/                        # Compiled Windows x64 @sharedots/desktop (.exe, .msi)
 ├── examples/                             # Runnable workloads (hello-compute, matmul, parallel, @remote, WASI, video, ML specs)
 ├── scripts/                              # bench/, e2e.sh, simulate_cluster.py, run-tests-parallel.mjs
 └── docs/                                 # Technical dossier (01_GETTING_STARTED.md .. 22_SEO.md) + assets/
@@ -1105,7 +983,7 @@ flowchart LR
 ### 2. Local Development Quick Start
 
 ```bash
-# 1. Clone (with Git LFS for compiled_apps/) & install workspace dependencies
+# 1. Clone & install workspace dependencies
 git lfs install
 git clone https://github.com/Sharedots/SHAREDOTS.git && cd sharedots
 pnpm install && pnpm -r build
@@ -1281,7 +1159,7 @@ flowchart TD
 | **Worker stuck in reconnect backoff loop** | Stale `worker-config.json` pointing to an expired room or orphaned background `sharedots-daemon` PID | Run `sharedots worker stop`, delete stale config or re-run `sharedots join <NEW_CODE>`, and tail logs with `sharedots worker logs` |
 | **Cross-laptop join fails over LAN/Internet** | Firewall blocking `:4000` or NAT traversal needed between machines | Install Tailscale on participating hosts and pass the Tailscale MagicDNS / `100.x.y.z` Coordinator URL to `sharedots join` ([`docs/04_MULTI_DEVICE.md`](docs/04_MULTI_DEVICE.md)) |
 | **Android APK build fails on Windows (`> 260` char CMake path)** | Deep repository path exceeds Windows Ninja/CMake path limit | Map a short drive junction (e.g. `D:\m`) with JDK 17 and NDK `27.1.12297006` per [`docs/10_REMOTEDOTS_AI_GUIDE.md`](docs/10_REMOTEDOTS_AI_GUIDE.md) |
-| **Git clone shows tiny 130-byte files in `compiled_apps/`** | Git LFS was not initialized before cloning | Run `git lfs install && git lfs pull` inside the repository root to fetch the full `.exe`, `.apk`, and `.zip` binaries |
+| **Desktop app build (`@sharedots/desktop`) fails on NSIS bundle** | NSIS download timed out or blocked offline | Build MSI + EXE directly with `pnpm --filter @sharedots/desktop tauri build --bundles msi` |
 
 ---
 
@@ -1327,31 +1205,6 @@ Every wire message between TypeScript (`msgpackr`) and Rust (`rmp-serde`) is com
 | `envelope-ack.{json,msgpack}` | Vitest ↔ Cargo | Minimal control acknowledgement frame |
 | `envelope-error.{json,msgpack}` | Vitest ↔ Cargo | Structured protocol error deserialization |
 | `crypto-vectors.json` | Vitest ↔ Cargo (`protocol/crypto.rs`) | Byte-identical `HMAC-SHA256` request & manifest signatures |
-
----
-
-## 📱 RemoteDots AI Agent Tools & Mobile Specs
-
-### 1. 33 Autonomous Agent Tool Categories
-
-| Domain | Capabilities | Safety & Grounding Controls |
-|:---|:---|:---|
-| **Shell & Terminal** | Execute PowerShell/Bash commands, install packages, run builds, inspect logs | Risky commands pause for Dual-Tool Safety Evaluator approval; sensitive env vars redacted; stalled commands auto-timed out |
-| **GUI Screen Control** | Capture live desktop state, detect clickable widgets, dispatch mouse move/click/drag/scroll/keyboard | Supports `OmniParser + PyAutoGUI` (local), `Gemini Computer Use`, `Accessibility Tree`, or OpenRouter vision |
-| **Browser Automation (PinchTab)** | Launch & drive Chrome sessions (`pinchtab.exe`), navigate pages, inspect DOM, fill forms | Runs as bundled Tauri resource (`src-tauri/resources/pinchtab.exe`) |
-| **Filesystem & Documents** | Read/edit source code, PDFs, images, spreadsheets, and Office documents | Integrated with `office-documents` skill and undo history for reversible CLI/GUI operations |
-| **Window & Device Control** | Focus/resize desktop windows, monitor processes, toggle Keep Awake, trigger PIN-locked Away Mode | Away Mode locks physical monitor behind a PIN privacy overlay while phone session continues |
-| **Skills & Workflows** | Load and execute reusable Markdown/Python skills (`ide-chat`, `web-research`, `office-documents`, `cli-command-patterns`) | Managed in Desktop `Skills` tab; invoked automatically via voice or text |
-
-### 2. Mobile Screen Layouts & Joystick Controls (`remotedots-ai-mobile`)
-
-| Mode / Control | Behavior | Target Use Case |
-|:---|:---|:---|
-| **Portrait: `Split View` / `Video Focus` / `Thread Focus`** | Balances live WebRTC desktop feed against AI chat/voice thread | Prompting, reviewing Dual-Tool safety approvals, and monitoring builds |
-| **Landscape: `Side-by-Side` / `Fullscreen Video`** | Maximizes 60fps desktop stream with floating HUD pill (`Ready` / `Manual` / `Mic`) | Hands-on workstation operation and multi-window navigation |
-| **Zoom & Pan** | Two-finger pinch up to `3×` fill scale, single-finger drag, double-tap reset | Inspecting dense terminal logs or small IDE text on mobile screens |
-| **Virtual Joystick (`Manual`)** | Bottom-left thumbstick (`~30 fps` cursor), `L` tap/hold-drag, `R` right-click, `▲`/`▼` scroll (`250 ms` hold repeats every `80 ms`) | Direct precision manipulation without a physical mouse |
-| **Quick Shortcut Strip** | Swipeable bar: `Esc`, `Tab`, `Enter`, `Bksp`, `Del`, `Ctrl+C`, `Ctrl+V`, `Ctrl+Z`, `Ctrl+S`, arrow keys | Instant IDE and shell keyboard navigation from landscape overlay |
 
 ---
 
@@ -1503,34 +1356,6 @@ flowchart LR
 
 ---
 
-## 🎛️ Mobile AI Settings & Subscription Routing
-
-The RemoteDots AI Android app pairs dual-model routing (**Conversation Model** + **Execution Model**) with local desktop **CLI Subscription Mode (`SUB`)**, allowing operators to drive desktop coding, vision grounding, and voice commands using existing ChatGPT Plus/Pro, Claude Pro/Max, or Gemini Advanced logins:
-
-<table>
-  <tr>
-    <td align="center" width="42%">
-      <img src="services/remotedots-ai/media/images/settings_1.jpg" alt="RemoteDots AI Mobile Settings and SUB Mode" width="82%" />
-      <br/><sub>Mobile Settings: Dual <code>SUB</code> Model Selector, Vision Grounding, STT, and Desktop CLI Proxy Toggles</sub>
-    </td>
-    <td valign="top" width="58%">
-
-### Dual-Model & Grounding Matrix
-
-| Setting | Active Options | Behavior |
-|:---|:---|:---|
-| **Conversation Model** | `Gemini 2.5/3 Flash`, `Claude`, `GPT-5.4 Mini` | Fast natural-language chat & voice response routing |
-| **Execution Model** | `Claude Sonnet/Opus 4.6`, `GPT-5.4`, `Gemini Pro` | High-reasoning desktop CLI/GUI planning; shows `NO VISION` over text-only CLI proxy |
-| **Computer Use Backend** | `Accessibility Tree + UI-TARS`, `OmniParser + PyAutoGUI`, `Gemini Computer Use`, `OpenRouter Vision` | Supplies visual/UI grounding whenever `Execution Model` operates in `NO VISION` mode |
-| **Speech-to-Text** | `Gemini`, `OpenAI Whisper`, `OpenRouter`, `Disabled` | Transcribes mobile microphone audio directly into agent prompts |
-| **Subscription Toggles** | `Gemini (:3457)`, `Anthropic (:3456)`, `OpenAI Codex (:3458)` | Connects live to `remotedots-ai-cli-proxy` ports with green health dot & instant refresh |
-
-  </td>
-  </tr>
-</table>
-
----
-
 ## 🛡️ Audit Scorecard & Production Hardening
 
 Verified against [`docs/19_AUDIT_1.md`](docs/19_AUDIT_1.md) and [`docs/11_SECURITY.md`](docs/11_SECURITY.md):
@@ -1599,7 +1424,7 @@ Baseline hardware & toolchain verification recorded in [`docs/14_VERIFICATION.md
 | <img src="https://img.shields.io/badge/-Rust-CE422B?logo=rust&logoColor=white&style=flat-square" height="20"/> **Rust & Cargo** | `rustc 1.94.0` (MSRV `1.75+`) · Wasmtime `36` | `sharedots-daemon` zero-warning release binary & `rustdesk` core |
 | <img src="https://img.shields.io/badge/-Python-3776AB?logo=python&logoColor=white&style=flat-square" height="20"/> **Python & Numerical Stack** | Python `3.11.0` · NumPy `2.1.3` · `cloudpickle >= 3.0` | `@client.remote` SDK, `.map()`, `gather()`, and `.npy` row-block execution |
 | <img src="https://img.shields.io/badge/-Android_SDK-3DDC84?logo=android&logoColor=black&style=flat-square" height="20"/> **Android Build Toolchain** | JDK `17` · Android SDK `36` · NDK `27.1.12297006` | `io.sharedots.remote` (`arm64-v8a`) & `com.remotedots.ai.mobile` (Universal 4-ABI) |
-| <img src="https://img.shields.io/badge/-Tauri_&_Flutter-24C8DB?logo=tauri&logoColor=black&style=flat-square" height="20"/> **Desktop Packaging** | Tauri `2.0` + NSIS (`RemoteDots AI`) · Flutter + SFX (`Remote-Dots`) | Single-file Windows `x64` installers under `compiled_apps/Dekstop apps/` |
+| <img src="https://img.shields.io/badge/-Tauri_2-24C8DB?logo=tauri&logoColor=black&style=flat-square" height="20"/> **Desktop Packaging** | Tauri `2.0` + MSI/EXE (`@sharedots/desktop`) | Windows `x64` binaries under [`compiled-apps/desktop/windows-x64/`](compiled-apps/desktop/windows-x64) |
 
 ---
 
@@ -1646,7 +1471,7 @@ Baseline hardware & toolchain verification recorded in [`docs/14_VERIFICATION.md
 <sub>Licensed under the <a href="LICENSE">Apache License 2.0</a> — 2026 Sharedots Contributors</sub><br/>
 <sub>
   <a href="https://github.com/Sharedots/SHAREDOTS">Repository</a> ·
-  <a href="https://github.com/Sharedots/SHAREDOTS/releases">Releases (APK &amp; EXE)</a> ·
+  <a href="https://github.com/Sharedots/SHAREDOTS/releases">Releases</a> ·
   <a href="https://sharedots.vercel.app/">Live Web Control Plane</a> ·
   <a href="https://github.com/Sharedots/SHAREDOTS/issues">Issues</a> ·
   <a href="https://github.com/Sharedots/SHAREDOTS/discussions">Discussions</a>
