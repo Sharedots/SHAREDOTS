@@ -1,13 +1,5 @@
 import { decodeInviteCode } from "@sharedots/protocol/invite";
-import {
-  ArrowRight,
-  Check,
-  Code2,
-  Link2,
-  PlusCircle,
-  Sparkles,
-  Wifi,
-} from "lucide-react";
+import { ArrowRight, Check, Wifi } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import React, { useEffect, useState } from "react";
 import appIcon from "../assets/sharedots-icon.png";
@@ -97,24 +89,24 @@ export function WelcomeSplash({
         >
           <div className="relative flex items-center justify-center">
             <motion.div
-              animate={{ scale: [1, 1.16, 1], opacity: [0.35, 0.7, 0.35] }}
+              animate={{ scale: [1, 1.14, 1], opacity: [0.3, 0.65, 0.3] }}
               transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute -inset-4 rounded-[2rem] border border-[#CF9FFF]/35 bg-[#CF9FFF]/10 blur-md"
+              className="absolute -inset-8 rounded-[3rem] border border-[#CF9FFF]/35 bg-[#CF9FFF]/12 blur-xl"
             />
             <motion.img
               layoutId="sharedots-brand-logo"
               src={appIcon}
               alt="Sharedots"
-              transition={{ type: "spring", stiffness: 260, damping: 24 }}
-              className="relative h-24 w-24 rounded-3xl border border-white/15 object-cover shadow-2xl"
+              transition={{ type: "spring", stiffness: 240, damping: 24 }}
+              className="relative h-44 w-44 rounded-[2.5rem] border border-white/15 object-cover shadow-[0_0_60px_rgba(207,159,255,0.22)]"
             />
           </div>
 
-          <div className="flex flex-col items-center gap-2">
-            <span className="text-base font-semibold tracking-tight text-zinc-100">
-              Sharedots Desktop
+          <div className="mt-2 flex flex-col items-center gap-2.5">
+            <span className="text-lg font-semibold tracking-tight text-zinc-100">
+              Sharedots
             </span>
-            <div className="h-1 w-40 overflow-hidden rounded-full bg-white/[0.08]">
+            <div className="h-1 w-48 overflow-hidden rounded-full bg-white/[0.08]">
               <motion.div
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
@@ -123,9 +115,6 @@ export function WelcomeSplash({
                 className="h-full w-full rounded-full bg-gradient-to-r from-[#A855F7] via-[#CF9FFF] to-emerald-400"
               />
             </div>
-            <span className="font-mono text-[11px] text-zinc-500">
-              Initializing local node & workspace...
-            </span>
           </div>
         </motion.div>
       ) : (
@@ -142,7 +131,7 @@ export function WelcomeSplash({
               layoutId="sharedots-brand-logo"
               src={appIcon}
               alt="Sharedots"
-              transition={{ type: "spring", stiffness: 260, damping: 24 }}
+              transition={{ type: "spring", stiffness: 240, damping: 24 }}
               className="mb-3 h-14 w-14 rounded-2xl border border-white/15 object-cover shadow-[0_0_24px_rgba(207,159,255,0.18)]"
             />
             <motion.div
@@ -150,15 +139,11 @@ export function WelcomeSplash({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.08, duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#CF9FFF]/25 bg-[#CF9FFF]/10 px-2.5 py-0.5 font-mono text-[10px] text-[#E9D5FF] mb-2">
-                <Sparkles className="h-3 w-3" />
-                SHAREDOTS MESH
-              </div>
               <h1 className="text-xl font-semibold tracking-tight text-zinc-100">
-                Welcome to Sharedots Desktop
+                Sharedots
               </h1>
               <p className="mt-1 text-xs text-zinc-400">
-                Join an existing compute room or create a new room to open your workspace.
+                Join or create a compute room.
               </p>
             </motion.div>
           </div>
@@ -177,24 +162,19 @@ export function WelcomeSplash({
                 setError(null);
               }}
               aria-pressed={selectedAction === "join"}
-              className={`group flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-all ${
+              className={`group flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all ${
                 selectedAction === "join"
                   ? "border-emerald-400/50 bg-emerald-500/[0.09] shadow-[0_0_24px_rgba(16,185,129,0.15)]"
                   : "border-white/[0.09] bg-[#111114] hover:border-white/20 hover:bg-[#151519]"
               }`}
             >
-              <div className="flex w-full items-center justify-between">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-emerald-300">
-                  <Link2 className="h-4 w-4" />
-                </span>
-                <ArrowRight className="h-4 w-4 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-200" />
-              </div>
               <div>
                 <div className="text-sm font-semibold text-zinc-100">Join Room</div>
                 <div className="mt-0.5 text-[11px] text-zinc-400">
-                  Connect using an <code className="text-zinc-300">sd_join_</code> invite or URL
+                  Invite code or URL
                 </div>
               </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-300" />
             </button>
 
             <button
@@ -204,24 +184,19 @@ export function WelcomeSplash({
                 setError(null);
               }}
               aria-pressed={selectedAction === "create"}
-              className={`group flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition-all ${
+              className={`group flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all ${
                 selectedAction === "create"
                   ? "border-[#CF9FFF]/50 bg-[#CF9FFF]/[0.1] shadow-[0_0_24px_rgba(207,159,255,0.16)]"
                   : "border-white/[0.09] bg-[#111114] hover:border-white/20 hover:bg-[#151519]"
               }`}
             >
-              <div className="flex w-full items-center justify-between">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-[#CF9FFF]">
-                  <PlusCircle className="h-4 w-4" />
-                </span>
-                <ArrowRight className="h-4 w-4 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-200" />
-              </div>
               <div>
                 <div className="text-sm font-semibold text-zinc-100">Create Room</div>
                 <div className="mt-0.5 text-[11px] text-zinc-400">
-                  Start a new room and generate an invite code
+                  New room & invite
                 </div>
               </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:text-[#CF9FFF]" />
             </button>
           </motion.div>
 
@@ -355,8 +330,8 @@ export function WelcomeSplash({
                   disabled={isSubmitting || !coordUrl.trim()}
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#CF9FFF] px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-[#E9D5FF] disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <PlusCircle className="h-3.5 w-3.5" />
-                  <span>{isSubmitting ? "Creating Room..." : "Create Room & Enter Workspace"}</span>
+                  <span>{isSubmitting ? "Creating..." : "Create & Enter"}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </motion.form>
             )}
@@ -382,10 +357,9 @@ export function WelcomeSplash({
             <button
               type="button"
               onClick={onEnterStandalone}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-1.5 text-[11px] font-medium text-zinc-400 hover:border-white/15 hover:bg-white/[0.05] hover:text-zinc-200"
+              className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-1.5 text-[11px] font-medium text-zinc-400 hover:border-white/15 hover:bg-white/[0.05] hover:text-zinc-200"
             >
-              <Code2 className="h-3.5 w-3.5 text-zinc-500" />
-              <span>Open Standalone Workspace</span>
+              Open Workspace
             </button>
           </motion.div>
         </motion.div>
