@@ -6,7 +6,7 @@ import App from "../App";
 async function enterStandalone(user: ReturnType<typeof userEvent.setup>) {
   const btn = await screen.findByRole(
     "button",
-    { name: /Open Standalone Workspace/i },
+    { name: /^Open Workspace$/i },
     { timeout: 3000 },
   );
   await user.click(btn);
@@ -15,17 +15,17 @@ async function enterStandalone(user: ReturnType<typeof userEvent.setup>) {
 describe("Sharedots Desktop App", () => {
   it("shows animated loader then shrinks logo to top with Join Room and Create Room", async () => {
     render(<App />);
-    expect(screen.getByText(/Initializing local node & workspace/i)).toBeInTheDocument();
+    expect(screen.getByText("Sharedots")).toBeInTheDocument();
 
     await waitFor(
       () => {
-        expect(screen.getByText(/Welcome to Sharedots Desktop/i)).toBeInTheDocument();
+        expect(screen.getByText(/Join or create a compute room\./i)).toBeInTheDocument();
       },
       { timeout: 3000 },
     );
     expect(screen.getByRole("button", { name: /Join Room/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Create Room/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Open Standalone Workspace/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Open Workspace$/i })).toBeInTheDocument();
   });
 
   it("renders header, tabs, and probes host hardware on startup", async () => {
@@ -255,7 +255,7 @@ describe("Sharedots Desktop App", () => {
       { timeout: 3000 },
     );
     await user.click(createChoice);
-    await user.click(screen.getByRole("button", { name: /Create Room & Enter Workspace/i }));
+    await user.click(screen.getByRole("button", { name: /Create & Enter/i }));
 
     await waitFor(() => {
       expect(container.querySelector(".sd-shell")).toHaveAttribute("data-room-state", "connected");
@@ -280,8 +280,26 @@ describe("Sharedots Desktop App", () => {
     await user.click(screen.getByRole("button", { name: /Leave/i }));
     await user.click(screen.getByRole("button", { name: /Yes, Exit Room/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Welcome to Sharedots Desktop/i)).toBeInTheDocument();
+      expect(screen.getByText(/Join or create a compute room\./i)).toBeInTheDocument();
     });
+  });
+
+  it("renders VS Code-style Explorer, Output/Results panel, and status bar", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await enterStandalone(user);
+
+    expect(screen.getByText("Explorer")).toBeInTheDocument();
+    expect(screen.getByText("Scripts")).toBeInTheDocument();
+    expect(screen.getByText("inputs/")).toBeInTheDocument();
+    expect(screen.getByText("Ln 1, Col 1")).toBeInTheDocument();
+    expect(screen.getByText("UTF-8")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Results/i }));
+    expect(screen.getByText(/No aggregated result yet\./i)).toBeInTheDocument();
+
+    await user.click(screen.getByTitle("Toggle Explorer"));
+    expect(screen.queryByText("Explorer")).not.toBeInTheDocument();
   });
 
   it("supports Dataset / Image ML preset and attaching/removing dataset files in Workspace IDE", async () => {
