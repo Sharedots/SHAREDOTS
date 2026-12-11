@@ -49,7 +49,7 @@
 }
 
 .platform-heading {
-  font-family: 'Times New Roman', Times, serif;
+  font-family: var(--font-sans);
   font-size: clamp(28px, 3.5vw, 40px);
   font-weight: 500;
   line-height: 1.2;
@@ -131,7 +131,7 @@
 }
 
 .platform-card-title {
-  font-family: 'Times New Roman', Times, serif;
+  font-family: var(--font-sans);
   font-size: 16px;
   font-weight: 500;
   color: #f4f4f5;
@@ -382,7 +382,7 @@
 
 .access-badge {
   font-size: 11px;
-  font-family: 'Times New Roman', Times, serif;
+  font-family: var(--font-sans);
   color: #a3a3a3;
   display: inline-flex;
   align-items: center;
@@ -462,7 +462,7 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   padding-bottom: 8px;
   margin-bottom: 12px;
-  font-family: 'Times New Roman', Times, serif;
+  font-family: var(--font-sans);
   font-size: 10px;
   color: #8e8d91;
 }
@@ -495,7 +495,7 @@
   align-items: center;
   gap: 4px;
   font-size: 9px;
-  font-family: 'Times New Roman', Times, serif;
+  font-family: var(--font-sans);
   font-weight: 600;
   padding: 2px 6px;
   border-radius: 4px;
@@ -612,7 +612,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 11px;
-  font-family: 'Times New Roman', Times, serif;
+  font-family: var(--font-sans);
   color: #a3a3a3;
 }
 

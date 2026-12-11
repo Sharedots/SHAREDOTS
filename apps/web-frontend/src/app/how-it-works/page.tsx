@@ -27,10 +27,7 @@ export default function HowItWorksPage() {
   }, []);
 
   return (
-    <div
-      className="homepage-v3 min-h-screen bg-black text-white flex flex-col"
-      style={{ fontFamily: "'Times New Roman', Times, serif" }}
-    >
+    <div className="homepage-v3 min-h-screen bg-black text-white flex flex-col">
       <SmoothScroll />
       <Navbar />
 

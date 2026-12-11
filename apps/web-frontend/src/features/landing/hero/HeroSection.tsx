@@ -38,25 +38,6 @@ export default function HeroSection() {
 
       <div className="hero-main">
         <div className="hero-content">
-          <div className="announce-pill counter-pill">
-            <span className="pill-badge">
-              <span className="badge-dot pulse" />
-              Live Mesh
-            </span>
-            <span className="counter-text">
-              <span
-                className="counter-value"
-                id="heroCounter"
-                data-hours="12450000"
-                data-anchor="2026-11-29T00:00:00Z"
-                data-rate="0.58"
-              >
-                12,450,000
-              </span>{" "}
-              distributed tasks orchestrated across nodes
-            </span>
-          </div>
-
           <h1
             className="hero-headline is-split"
             id="heroHeadline"

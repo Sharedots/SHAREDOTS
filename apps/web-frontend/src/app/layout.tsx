@@ -113,7 +113,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`js js-reveal ${dmSans.className} ${dmSans.variable}`}
+      className={`js js-reveal ${dmSans.variable}`}
       data-nav-mode="code"
       data-nav-variant="enhanced"
       style={{

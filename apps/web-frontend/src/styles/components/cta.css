@@ -288,7 +288,7 @@
 }
 
 .ab__title {
-  font-family: 'Caveat', cursive;
+  font-family: 'Suisse Intl', var(--font-dm-sans), system-ui, -apple-system, sans-serif;
   font-size: 24px;
   font-weight: var(--font-weight-medium);
   line-height: 1.1;
@@ -301,7 +301,7 @@
 }
 
 .ab__hl {
-  font-family: 'Caveat', cursive;
+  font-family: 'Suisse Intl', var(--font-dm-sans), system-ui, -apple-system, sans-serif;
   background-image: url('/images/Magic-Quadrant/figma/highlight-purple.svg');
   background-size: 100% 90%;
   background-repeat: no-repeat;
