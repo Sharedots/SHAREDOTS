@@ -57,7 +57,7 @@ export default function Footer() {
           <div className={styles.newsletterCol}>
             <h3 className={styles.newsletterTitle}>Newsletter</h3>
             <p className={styles.newsletterText}>
-              Get updates on Sharedots SDK releases, distributed ML engines, and Remote-Dots builds.
+              Get updates on Sharedots SDK releases, distributed ML engines, and desktop IDE builds.
             </p>
             <form className={styles.newsletterForm} onSubmit={handleSubscribe}>
               <input
@@ -103,9 +103,9 @@ export default function Footer() {
                   </a>
                 </li>
                 <li>
-                  <a href="#download" className={styles.navLink}>
-                    Remote-Dots (.exe / .apk)
-                  </a>
+                  <Link href={APP_ROUTES.animatedExplainer} className={styles.navLink}>
+                    Animated Explainer
+                  </Link>
                 </li>
               </ul>
             </div>
@@ -147,9 +147,9 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href={APP_ROUTES.howItWorks} className={styles.navLink}>
-                    Remote Suite
-                  </Link>
+                  <a href="https://github.com/Sharedots/SHAREDOTS/tree/main/compiled-apps" target="_blank" rel="noopener noreferrer" className={styles.navLink}>
+                    Desktop Releases
+                  </a>
                 </li>
                 <li>
                   <button

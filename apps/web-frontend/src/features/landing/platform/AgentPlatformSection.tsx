@@ -1,12 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { APP_ROUTES } from '@/lib/routes';
 
 export default function AgentPlatformSection() {
-  const [askInput, setAskInput] = useState('');
-  
   const canvas1Ref = useRef<HTMLCanvasElement | null>(null);
   const canvas2Ref = useRef<HTMLCanvasElement | null>(null);
   const canvas4Ref = useRef<HTMLCanvasElement | null>(null);
@@ -260,26 +258,20 @@ export default function AgentPlatformSection() {
               <canvas ref={canvas1Ref} aria-hidden="true" />
             </div>
 
-            {/* Central Interactive Pill UI */}
+            {/* Central CLI Command Pill */}
             <div style={{ margin: 'auto 0', padding: '36px 0', position: 'relative', zIndex: 5 }}>
               <div className="ask-ai-pill">
                 <div className="ask-ai-left">
-                  <svg className="ask-ai-sparkle" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2L14.2 8.3L20.5 10.5L14.2 12.7L12 19L9.8 12.7L3.5 10.5L9.8 8.3L12 2Z" />
-                  </svg>
-                  <input
-                    type="text"
-                    placeholder="sharedots run monte_carlo.py --partitions 4"
-                    value={askInput}
-                    onChange={(e) => setAskInput(e.target.value)}
-                    className="ask-ai-input"
-                  />
+                  <span className="font-mono text-xs text-[#C4B5FD] select-none">$</span>
+                  <code className="ask-ai-input font-mono text-sm text-zinc-200 select-all">
+                    sharedots run monte_carlo.py --partitions 4
+                  </code>
                 </div>
-                <button type="button" aria-label="Run command" className="ask-ai-btn">
+                <Link href={APP_ROUTES.dashboard} aria-label="Open Dashboard" className="ask-ai-btn">
                   <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                   </svg>
-                </button>
+                </Link>
               </div>
             </div>
 

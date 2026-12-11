@@ -12,12 +12,11 @@ const NAV_ITEMS = [
   { href: "#hiwSection", label: "How It Works", isHash: true },
   { href: "#features", label: "Features", isHash: true },
   { href: "#platform", label: "Platform", isHash: true },
-  { href: APP_ROUTES.howItWorks, label: "Remote Suite", isHash: false },
+  { href: APP_ROUTES.animatedExplainer, label: "Explainer", isHash: false },
   { href: "#footer", label: "Contact", isHash: true },
 ] as const;
 
 const ROUTE_NAV_LINKS = [
-  { href: APP_ROUTES.howItWorks, label: "Remote-Dots & AI" },
   { href: APP_ROUTES.animatedExplainer, label: "Animated Explainer" },
 ] as const;
 
@@ -200,14 +199,14 @@ export default function Navbar() {
 
           <div className="mobile-nav-footer">
             <Link
-              href={APP_ROUTES.howItWorks}
+              href={APP_ROUTES.animatedExplainer}
               className="btn btn-secondary btn-sm"
               data-mobile-nav-close=""
               onClick={() => setMobileOpen(false)}
             >
               <span className="btn-text-wrapper">
-                <span className="btn-text">Remote Suite</span>
-                <span className="btn-text-clone">Remote Suite</span>
+                <span className="btn-text">Explainer</span>
+                <span className="btn-text-clone">Explainer</span>
               </span>
             </Link>
             <Link

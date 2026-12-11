@@ -27,7 +27,7 @@ const bentoHtml = `<section class="white-section">
                   </radialGradient>
                 </defs>
                 <rect width="420" height="300" fill="url(#sd-rt-glow)"/>
-                <g opacity="0.34" font-family="ui-monospace, monospace" font-size="13" fill="#a1a1aa">
+                <g opacity="0.34" font-family="'Geist Mono', ui-monospace, monospace" font-size="13" fill="#a1a1aa">
                   <rect x="26" y="132" width="128" height="34" rx="17" fill="#0d0d0f" stroke="#ffffff" stroke-opacity="0.14"/>
                   <text x="90" y="153" text-anchor="middle">OCI Container</text>
                   <rect x="256" y="128" width="132" height="34" rx="17" fill="#0d0d0f" stroke="#ffffff" stroke-opacity="0.14"/>
@@ -45,7 +45,7 @@ const bentoHtml = `<section class="white-section">
                   <rect x="112" y="176" width="196" height="44" rx="22" fill="#14131a" stroke="#947afc" stroke-opacity="0.6" stroke-width="1.2"/>
                   <circle cx="138" cy="198" r="9" fill="#947afc" fill-opacity="0.18" stroke="#947afc" stroke-opacity="0.7"/>
                   <path d="M135 198h6M138 195v6" stroke="#c4b5fd" stroke-width="1.5" stroke-linecap="round"/>
-                  <text x="220" y="203" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14.5" font-weight="600" fill="#ffffff">Python @remote</text>
+                  <text x="220" y="203" text-anchor="middle" font-family="'Suisse Intl', sans-serif" font-size="14.5" font-weight="600" fill="#ffffff">Python @remote</text>
                 </g>
               </svg>
             </div>
@@ -79,9 +79,9 @@ const bentoHtml = `<section class="white-section">
                 <rect x="235" y="102" width="170" height="148" rx="26" fill="url(#sd-ft-tile)" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.2"/>
                 <circle cx="258" cy="126" r="10" fill="#09090b" stroke="#947afc" stroke-opacity="0.8"/>
                 <circle cx="258" cy="126" r="4" fill="#947afc"/>
-                <text x="320" y="176" text-anchor="middle" font-family="system-ui, sans-serif" font-size="38" font-weight="700" fill="#e4e4e7" letter-spacing="-0.03em">15s</text>
-                <text x="320" y="204" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" fill="#a1a1aa">auto-requeue</text>
-                <text x="320" y="224" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#947afc">SIGKILL SAFE</text>
+                <text x="320" y="176" text-anchor="middle" font-family="'Suisse Intl', sans-serif" font-size="38" font-weight="700" fill="#e4e4e7" letter-spacing="-0.03em">15s</text>
+                <text x="320" y="204" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="12.5" fill="#a1a1aa">auto-requeue</text>
+                <text x="320" y="224" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" fill="#947afc">SIGKILL SAFE</text>
               </svg>
             </div>
             <h3 class="wg-card__title">
@@ -110,13 +110,13 @@ const bentoHtml = `<section class="white-section">
                 <rect width="640" height="300" fill="url(#sd-art-glow)"/>
                 <g>
                   <rect x="118" y="116" width="320" height="74" rx="16" fill="#09090d" fill-opacity="0.92" stroke="#947afc" stroke-opacity="0.4"/>
-                  <text x="142" y="142" font-family="ui-monospace, monospace" font-size="10.5" fill="#c4b5fd" letter-spacing="0.1em">SHA-256 · HTTP RANGE</text>
-                  <text x="142" y="168" font-family="ui-monospace, monospace" font-size="14" fill="#f4f4f5">tensor_shard_04.npy · 128 MB</text>
+                  <text x="142" y="142" font-family="'Geist Mono', ui-monospace, monospace" font-size="10.5" fill="#c4b5fd" letter-spacing="0.1em">SHA-256 · HTTP RANGE</text>
+                  <text x="142" y="168" font-family="'Geist Mono', ui-monospace, monospace" font-size="14" fill="#f4f4f5">tensor_shard_04.npy · 128 MB</text>
                 </g>
                 <g>
                   <rect x="214" y="198" width="320" height="74" rx="16" fill="#0c0b12" fill-opacity="0.95" stroke="#ffffff" stroke-opacity="0.18"/>
-                  <text x="238" y="224" font-family="ui-monospace, monospace" font-size="10.5" fill="#a1a1aa" letter-spacing="0.1em">LRU DISK CACHE</text>
-                  <text x="238" y="250" font-family="ui-monospace, monospace" font-size="14" fill="#e4e4e7">sha256:9f82…c4a1 · HIT (0 ms)</text>
+                  <text x="238" y="224" font-family="'Geist Mono', ui-monospace, monospace" font-size="10.5" fill="#a1a1aa" letter-spacing="0.1em">LRU DISK CACHE</text>
+                  <text x="238" y="250" font-family="'Geist Mono', ui-monospace, monospace" font-size="14" fill="#e4e4e7">sha256:9f82…c4a1 · HIT (0 ms)</text>
                 </g>
               </svg>
             </div>
@@ -144,7 +144,7 @@ const bentoHtml = `<section class="white-section">
                 <rect x="135" y="128" width="150" height="122" rx="24" fill="#0d0d10" stroke="#ffffff" stroke-opacity="0.14"/>
                 <path d="M210 156l30 12v22c0 19-12.8 35.4-30 41-17.2-5.6-30-22-30-41v-22l30-12z" fill="#947afc" fill-opacity="0.14" stroke="#e4e4e7" stroke-width="2" stroke-linejoin="round"/>
                 <path d="M198 190l8 8 16-16" stroke="#947afc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                <text x="210" y="274" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" fill="#a1a1aa">--cpu-limit · RLIMIT_AS</text>
+                <text x="210" y="274" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11.5" fill="#a1a1aa">--cpu-limit · RLIMIT_AS</text>
               </svg>
             </div>
             <h3 class="wg-card__title">
@@ -175,18 +175,18 @@ const bentoHtml = `<section class="white-section">
                 <circle cx="712" cy="218" r="3.5" fill="#c4b5fd"/>
                 <g>
                   <rect x="120" y="184" width="190" height="68" rx="16" fill="#0d0d11" stroke="#ffffff" stroke-opacity="0.16"/>
-                  <text x="215" y="213" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#a1a1aa">CLIENT SDK</text>
-                  <text x="215" y="235" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#ffffff">Python / TypeScript</text>
+                  <text x="215" y="213" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" fill="#a1a1aa">CLIENT SDK</text>
+                  <text x="215" y="235" text-anchor="middle" font-family="'Suisse Intl', sans-serif" font-size="14" font-weight="600" fill="#ffffff">Python / TypeScript</text>
                 </g>
                 <g>
                   <rect x="465" y="178" width="170" height="80" rx="18" fill="#13111c" stroke="#947afc" stroke-opacity="0.65" stroke-width="1.4"/>
-                  <text x="550" y="210" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#c4b5fd">CONTROL PLANE</text>
-                  <text x="550" y="234" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#ffffff">Coordinator</text>
+                  <text x="550" y="210" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" fill="#c4b5fd">CONTROL PLANE</text>
+                  <text x="550" y="234" text-anchor="middle" font-family="'Suisse Intl', sans-serif" font-size="15" font-weight="600" fill="#ffffff">Coordinator</text>
                 </g>
                 <g>
                   <rect x="790" y="184" width="210" height="68" rx="16" fill="#0d0d11" stroke="#ffffff" stroke-opacity="0.16"/>
-                  <text x="895" y="213" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#a1a1aa">EXECUTION + STREAM</text>
-                  <text x="895" y="235" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#ffffff">Rust Mesh · Remote-Dots</text>
+                  <text x="895" y="213" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" fill="#a1a1aa">EXECUTION MESH</text>
+                  <text x="895" y="235" text-anchor="middle" font-family="'Suisse Intl', sans-serif" font-size="14" font-weight="600" fill="#ffffff">Rust + WASI Workers</text>
                 </g>
               </svg>
             </div>
@@ -194,10 +194,10 @@ const bentoHtml = `<section class="white-section">
               <span class="wg-title-chip" aria-hidden="true">
                 <img src="/icons/Code/IconApiConnection.svg" alt="" role="presentation" decoding="async" loading="lazy">
               </span>
-              <span>One mesh, from CLI to 60fps Remote-Dots</span>
+              <span>One mesh, from CLI to Desktop IDE</span>
             </h3>
             <p class="wg-card__sub">
-              Orchestrate jobs via the Python @remote or TypeScript SDK, inspect live topology in the Ink TUI or Next.js Dashboard, and control hosts remotely with Remote-Dots.
+              Orchestrate jobs via the Python @remote or TypeScript SDK, inspect live topology in the Ink TUI or Next.js Dashboard, and run sharded workloads from the Desktop IDE.
             </p>
             <button type="button" class="wg-expand" aria-label="Expand"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M9.5 2H14v4.5M6.5 14H2v-4.5M14 2L9.5 6.5M2 14l4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
           </div>
@@ -316,7 +316,7 @@ const bentoHtml = `<section class="white-section">
 </div>
             </div>
             <div class="table-row">
-              <div class="table-cell feature-col"><span class="feature-name">60fps P2P Remote-Dots access</span></div>
+              <div class="table-cell feature-col"><span class="feature-name">VS Code-style Desktop IDE</span></div>
             <div class="comparison-m-vendors" role="presentation">
               <div class="table-cell"><span class="cell-icon cell-icon-check ct-ico-ds ct-ico-ds--check" role="img" aria-label="Yes"></span></div>
                           <div class="comparison-m-others" role="presentation">
@@ -371,8 +371,8 @@ const bentoHtml = `<section class="white-section">
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
         </button>
         <div class="comparison-benchmark-cta">
-          <a href="#download" class="btn btn-primary btn-md comparison-benchmark-btn">
-            <span class="btn-text-wrapper"><span class="btn-text">Download Remote-Dots&nbsp;›</span><span class="btn-text-clone">Download Remote-Dots&nbsp;›</span></span>
+          <a href="${APP_ROUTES.dashboard}" class="btn btn-primary btn-md comparison-benchmark-btn">
+            <span class="btn-text-wrapper"><span class="btn-text">Open Live Dashboard&nbsp;›</span><span class="btn-text-clone">Open Live Dashboard&nbsp;›</span></span>
           </a>
         </div>
       </div>

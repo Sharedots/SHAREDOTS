@@ -12,7 +12,7 @@ const STACK_ITEMS = [
   { label: "WebGPU" },
   { label: "MessagePack" },
   { label: "SQLite WAL" },
-  { label: "Remote-Dots 60fps" },
+  { label: "Dataset Sharding" },
   { label: "Tauri Desktop" },
   { label: "HMAC-SHA256" },
 ] as const;
@@ -55,8 +55,7 @@ export default function HeroSection() {
           <p className="hero-sub is-split">
             <span className={lineClass} style={{ ["--i" as string]: 2 }}>
               Sharedots turns laptops, workstations, and cloud nodes into one distributed compute
-              cluster—execute Python, WASM, and OCI workloads from a single SDK and stream 60fps
-              P2P desktops with Remote-Dots.
+              cluster—execute Python, WASM, and OCI workloads from a single SDK or Desktop IDE.
             </span>
           </p>
 
@@ -67,18 +66,6 @@ export default function HeroSection() {
                 <span className="btn-text-clone">Open Dashboard</span>
               </span>
             </Link>
-            <Link href={APP_ROUTES.howItWorks} className="btn btn-secondary btn-md">
-              <span className="btn-text-wrapper">
-                <span className="btn-text">Remote Suite</span>
-                <span className="btn-text-clone">Remote Suite</span>
-              </span>
-            </Link>
-            <a href="#hiwSection" className="btn btn-secondary btn-md">
-              <span className="btn-text-wrapper">
-                <span className="btn-text">See how it works</span>
-                <span className="btn-text-clone">See how it works</span>
-              </span>
-            </a>
             <a
               href="https://github.com/Sharedots/SHAREDOTS/raw/main/compiled-apps/desktop/windows-x64/Sharedots-Desktop_0.1.0_x64_en-US.msi"
               target="_blank"
@@ -89,6 +76,12 @@ export default function HeroSection() {
               <span className="btn-text-wrapper">
                 <span className="btn-text">Download Windows App</span>
                 <span className="btn-text-clone">Download Windows App</span>
+              </span>
+            </a>
+            <a href="#hiwSection" className="btn btn-secondary btn-md">
+              <span className="btn-text-wrapper">
+                <span className="btn-text">See how it works</span>
+                <span className="btn-text-clone">See how it works</span>
               </span>
             </a>
           </div>
@@ -103,7 +96,7 @@ export default function HeroSection() {
       {/* Core Stack & Runtime Belt */}
       <div className="logo-belt reveal is-visible">
         <div className="logo-belt-label">
-          Built on battle-tested open-source runtimes for distributed compute &amp; P2P remote mesh workflows
+          Built on battle-tested open-source runtimes for distributed compute &amp; ML mesh workflows
         </div>
         <div className="logo-belt-rows">
           <div className="logo-belt-track">
