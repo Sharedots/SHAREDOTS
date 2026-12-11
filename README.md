@@ -19,7 +19,6 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7_Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](tsconfig.base.json)
 [![Python](https://img.shields.io/badge/Python-3.11%2B_@remote-3776AB?style=for-the-badge&logo=python&logoColor=white)](packages/sdk-python)
 [![Next.js](https://img.shields.io/badge/Next.js-14_App_Router-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](apps/web-frontend)
-[![Express](https://img.shields.io/badge/Express-MongoDB_2FA-339933?style=for-the-badge&logo=express&logoColor=white)](apps/web-backend)
 [![Wasmtime](https://img.shields.io/badge/Wasmtime-WASI_Sandbox-6935D3?style=for-the-badge&logo=webassembly&logoColor=white)](engines/wasm)
 [![SQLite](https://img.shields.io/badge/SQLite-WAL_State-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](apps/coordinator/src/storage/sqlite.ts)
 [![MessagePack](https://img.shields.io/badge/MsgPack-256KB_Frames-10B981?style=for-the-badge&logo=protocol&logoColor=white)](packages/protocol)
@@ -72,13 +71,6 @@
       <br/><sub>Auto-generated 1200x630 OpenGraph preview cards tailored to each shared Help &amp; ML Guide section</sub>
     </td>
   </tr>
-  <tr>
-    <td align="center" colspan="2">
-      <b>Remote Suite Interactive Walkthrough (<code>/how-it-works</code>)</b><br/><br/>
-      <img src="docs/assets/preview-how-it-works.jpg" alt="Sharedots Remote Suite Architecture" width="60%" />
-      <br/><sub>Dedicated navbar tab showcasing Remote-Dots &amp; RemoteDots AI architecture, connectivity, and downloads</sub>
-    </td>
-  </tr>
 </table>
 
 ---
@@ -129,7 +121,7 @@ Every engineering team, university lab, and hackathon squad sits on **tens of CP
 |:---|:---|:---|
 | **Complex Setup (Kubernetes / Ray / Slurm)** | Requires homogeneous Linux VMs, root privileges, YAML manifests, and static IPs | Single `sharedots up` / `sharedots join sd_join_...` command works natively across Windows, macOS, and Linux in under 30 seconds |
 | **Untrusted Execution Risk** | Sharing a friend's or lab's machine normally exposes full filesystem & env secrets | HMAC-signed task manifests + Wasmtime WASI fuel/memory sandboxes + OCI `--network=none` + scrubbed Python subprocesses |
-| **Disconnected Control & Access** | Running jobs on remote workstations forces SSH tunneling or separate remote desktop tools | Unifies distributed compute orchestration with 60fps P2P **Remote-Dots** desktop streaming and **RemoteDots AI** voice/mobile control |
+| **Disconnected Control & Access** | Running jobs on remote workstations forces manual SSH tunneling and fragmented scripts | Unifies distributed compute orchestration with a live Next.js Control Plane, Ink TUI, and `@sharedots/desktop` IDE |
 
 ### 2. Why Apache-2.0 Open Source
 
@@ -140,7 +132,7 @@ Sharedots is released under the **Apache License 2.0** (`LICENSE`) with zero pro
 | **Auditable Cryptography** | Every HMAC-SHA256 signing vector and Zod-generated JSON Schema is published in `packages/protocol/` and verified in CI |
 | **Self-Hostable Control Plane** | Coordinator (`:4000`), Web UI (`:3000`), and Auth Server (`:8000`) run identically on localhost, LAN, Tailscale, or Render/Vercel |
 | **Contributor Resource Sovereignty** | Workers strictly enforce `--cpu-limit`, `--memory-limit`, and `--cache-max-mb` so contributors never sacrifice host responsiveness |
-| **Zero-Key AI Accessibility** | RemoteDots AI's `remotedots-ai-cli-proxy` lets developers reuse existing Claude, Gemini, or ChatGPT Plus logins from mobile |
+| **Zero-Friction Room Pairing** | Signed `sd_join_` invite codes and QR pairing let teammates pool compute across laptops and labs in seconds |
 
 ---
 
@@ -174,8 +166,6 @@ Choose **Track A** (prebuilt `@sharedots/desktop` Windows `.exe` / `.msi` in `co
 Prebuilt Windows binaries are tracked directly in [`compiled-apps/desktop/windows-x64/`](compiled-apps/desktop/windows-x64):
 - **Portable Executable**: `sharedots-desktop.exe`
 - **Windows Installer**: `Sharedots-Desktop_0.1.0_x64_en-US.msi`
-
-> **Segregated Sister Projects:** P2P Remote Desktop ([`Sharedots/Remote-Dots`](https://github.com/Sharedots/Remote-Dots)) and Autonomous AI Control ([`Sharedots/Remote-Dots-AI`](https://github.com/Sharedots/Remote-Dots-AI)) live in their own dedicated organization repositories.
 
 ### Track B — Full Distributed Compute Mesh from Source (Step-by-Step)
 
@@ -513,7 +503,7 @@ The Next.js App Router frontend ([`apps/web-frontend`](apps/web-frontend)) imple
 | Route | Sitemap Priority | Robots Policy | Purpose |
 |:---|:---:|:---:|:---|
 | `/` | `1.0` | Allow | Compute Mesh landing, `#features`, `#platform` |
-| `/how-it-works` | `0.9` | Allow | Dedicated Remote Suite navbar tab (`Remote-Dots` & `RemoteDots AI`) + downloads |
+| `/how-it-works` | `0.9` | Allow | Interactive Sharedots architecture walkthrough & downloads |
 | `/animated-explainer` | `0.8` | Allow | Interactive workflow walkthrough |
 | `/dashboard` | `0.85` | Allow | Open-access mesh control plane & live telemetry |
 | `/api/*` | — | Disallow | Internal BFF proxy routes |
@@ -814,8 +804,7 @@ const result = await job.result();
 | **Web Control Plane** | <img src="https://img.shields.io/badge/-Next.js-000000?logo=nextdotjs&logoColor=white&style=flat-square" height="20"/> <img src="https://img.shields.io/badge/-React-61DAFB?logo=react&logoColor=black&style=flat-square" height="20"/> <img src="https://img.shields.io/badge/-Tailwind-06B6D4?logo=tailwindcss&logoColor=white&style=flat-square" height="20"/> **Next.js 14 + Recharts + GSAP + Lenis** | Landing `/`, `/#download`, `/how-it-works`, `/animated-explainer`, `/dashboard`, SEO (`:3000`) |
 | **Auth & Account Server** | <img src="https://img.shields.io/badge/-Express-339933?logo=express&logoColor=white&style=flat-square" height="20"/> <img src="https://img.shields.io/badge/-MongoDB-47A248?logo=mongodb&logoColor=white&style=flat-square" height="20"/> **Express + MongoDB + TOTP + Resend** | Registration, email OTP, TOTP 2FA, backup codes, saved rooms, newsletter (`:8000`) |
 | **Terminal UI** | <img src="https://img.shields.io/badge/-Ink_TUI-111827?logo=windowsterminal&logoColor=white&style=flat-square" height="20"/> **Ink v5 + React 18** | Keyboard-driven 5-tab console, QR onboarding, daemon tuner, log bridge |
-| **Standard Remote-Dots** | <img src="https://img.shields.io/badge/-Flutter-02569B?logo=flutter&logoColor=white&style=flat-square" height="20"/> <img src="https://img.shields.io/badge/-Rust-CE422B?logo=rust&logoColor=white&style=flat-square" height="20"/> **RustDesk (Rust + Flutter)** | 60fps P2P hardware-encoded Windows & Android remote desktop (`v1.5.3`) |
-| **RemoteDots AI** | <img src="https://img.shields.io/badge/-Tauri_2-24C8DB?logo=tauri&logoColor=black&style=flat-square" height="20"/> <img src="https://img.shields.io/badge/-Expo-000020?logo=expo&logoColor=white&style=flat-square" height="20"/> **Tauri 2 + Python + Expo SDK 55** | Autonomous AI workstation execution, WebRTC + Tunnel, and virtual joystick (`0.1.0-alpha.*`) |
+| **Desktop IDE App** | <img src="https://img.shields.io/badge/-Tauri_2-24C8DB?logo=tauri&logoColor=black&style=flat-square" height="20"/> **Tauri 2 + React + Rust** | Native Windows desktop app with room pairing, IDE workspace, dataset uploads, and live telemetry |
 | **Workspace & CI/CD** | <img src="https://img.shields.io/badge/-pnpm-F69220?logo=pnpm&logoColor=white&style=flat-square" height="20"/> <img src="https://img.shields.io/badge/-GitHub_Actions-2088FF?logo=githubactions&logoColor=white&style=flat-square" height="20"/> <img src="https://img.shields.io/badge/-Git_LFS-F64935?logo=gitlfs&logoColor=white&style=flat-square" height="20"/> **pnpm + Cargo + Actions + LFS** | Unified multi-language build, parallel test matrix, and binary release storage |
 
 ### 3. Monorepo Directory Map
@@ -1111,7 +1100,6 @@ flowchart TD
 | **`Judge Bypass` vs. real account mismatch** | `Judge Bypass` sets a client `judgeMode=1` cookie isolated from MongoDB sessions | Click **Sign in** inside `/dashboard` to clear `judgeMode=1` and authenticate with your real MongoDB account + 2FA ([`docs/15_TROUBLESHOOTING.md`](docs/15_TROUBLESHOOTING.md)) |
 | **Worker stuck in reconnect backoff loop** | Stale `worker-config.json` pointing to an expired room or orphaned background `sharedots-daemon` PID | Run `sharedots worker stop`, delete stale config or re-run `sharedots join <NEW_CODE>`, and tail logs with `sharedots worker logs` |
 | **Cross-laptop join fails over LAN/Internet** | Firewall blocking `:4000` or NAT traversal needed between machines | Install Tailscale on participating hosts and pass the Tailscale MagicDNS / `100.x.y.z` Coordinator URL to `sharedots join` ([`docs/04_MULTI_DEVICE.md`](docs/04_MULTI_DEVICE.md)) |
-| **Android APK build fails on Windows (`> 260` char CMake path)** | Deep repository path exceeds Windows Ninja/CMake path limit | Map a short drive junction (e.g. `D:\m`) with JDK 17 and NDK `27.1.12297006` per [`docs/10_REMOTEDOTS_AI_GUIDE.md`](docs/10_REMOTEDOTS_AI_GUIDE.md) |
 | **Desktop app build (`@sharedots/desktop`) fails on NSIS bundle** | NSIS download timed out or blocked offline | Build MSI + EXE directly with `pnpm --filter @sharedots/desktop tauri build --bundles msi` |
 
 ---
@@ -1186,12 +1174,11 @@ Every wire message between TypeScript (`msgpackr`) and Rust (`rmp-serde`) is com
 |:---|:---|:---:|:---|
 | `pnpm build` | Build all TS workspaces | `:3000` | Next.js Web Control Plane (`apps/web-frontend`) |
 | `pnpm test` / `pnpm test:all` | Run Vitest / parallel TS+Py+Rust suites | `:4000` | Coordinator Control & Artifact Plane (`apps/coordinator`) |
-| `pnpm test:python` / `pnpm test:rust` | Run `pytest` / `cargo test` | `:8000` | Express Auth & 2FA Backend (`apps/web-backend`) |
-| `pnpm coordinator:dev` / `dashboard:dev` | Start Coordinator (`:4000`) or Web UI (`:3000`) | `:3456` | RemoteDots AI Claude CLI OAuth Proxy |
-| `pnpm daemon:build` / `daemon:test` | Release-build or test Rust daemon | `:3457` | RemoteDots AI Gemini CLI OAuth Proxy |
-| `pnpm remote:stage` | Stage compiled Remote-Dots `.exe` & `.apk` | `:3458` | RemoteDots AI OpenAI Codex CLI OAuth Proxy |
-| `pnpm protocol:schema` / `fixtures` | Regenerate 22 JSON Schemas & MsgPack fixtures | `:1420` | Tauri 2 Vite Dev Server (`remotedots-ai-desktop`) |
-| `pnpm bench` / `pnpm e2e` | Run 2048² matmul benchmark / 8-step E2E suite | — | *(Internal IPC / Tailscale / WebRTC)* |
+| `pnpm test:python` / `pnpm test:rust` | Run `pytest` / `cargo test` | `:4000` | Coordinator Control & Artifact Plane (`apps/coordinator`) |
+| `pnpm coordinator:dev` / `dashboard:dev` | Start Coordinator (`:4000`) or Web UI (`:3000`) | `:3000` | Next.js Web Control Plane (`apps/web-frontend`) |
+| `pnpm daemon:build` / `daemon:test` | Release-build or test Rust daemon | `:1420` | Tauri 2 Vite Dev Server (`@sharedots/desktop`) |
+| `pnpm protocol:schema` / `fixtures` | Regenerate 22 JSON Schemas & MsgPack fixtures | — | *(Internal IPC / Tailscale)* |
+| `pnpm bench` / `pnpm e2e` | Run 2048² matmul benchmark / 8-step E2E suite | — | *(Automated Verification)* |
 
 ---
 
@@ -1248,7 +1235,7 @@ flowchart TB
 | Route Path | Access Mode | Primary Feature Modules (`apps/web-frontend/src/`) |
 |:---|:---|:---|
 | `/` | Public | Native smooth-scroll landing hero, `#features` compute overview, `#platform` showcase, newsletter footer |
-| `/how-it-works` | Public | Remote Suite navbar tab (`RemoteDotsAnimatedExplainer`, `ConnectivitySection`, `FeaturesSection`, `DownloadSection`) |
+| `/how-it-works` | Public | Interactive Sharedots architecture & workflow walkthrough (`DownloadSection`, `ConnectivitySection`, `FeaturesSection`) |
 | `/animated-explainer` | Public | Dedicated interactive workflow walkthrough |
 | `/dashboard` | Open Access | Live cluster telemetry, iGPU/dGPU/Wi-Fi/TaskMgr charts, 3D Orbital Mesh, Job Shards, Benchmarks, `>_ Logs`, Alerts |
 
@@ -1361,16 +1348,15 @@ Every distributed job — whether submitted via CLI (`sharedots job submit`), Ty
 
 ## 🧪 Verified Host & Toolchain Matrix
 
-Baseline hardware & toolchain verification recorded in [`docs/14_VERIFICATION.md`](docs/14_VERIFICATION.md) and [`docs/10_REMOTEDOTS_AI_GUIDE.md`](docs/10_REMOTEDOTS_AI_GUIDE.md):
+Baseline hardware & toolchain verification recorded in [`docs/14_VERIFICATION.md`](docs/14_VERIFICATION.md):
 
 | Component / Toolchain | Verified Version(s) | Supported Targets / Notes |
 |:---|:---|:---|
 | <img src="https://img.shields.io/badge/-Windows_x64-0078D4?logo=windows&logoColor=white&style=flat-square" height="20"/> **Windows Verification Host** | Windows `x86_64` (12th Gen Intel i7-12700H 14C/20T, 15.70 GB RAM) | Full monorepo build, Vitest, pytest, Cargo release daemon, and 8-step E2E suite |
 | <img src="https://img.shields.io/badge/-GitHub_Actions-2088FF?logo=githubactions&logoColor=white&style=flat-square" height="20"/> **Linux / macOS CI Runners** | `ubuntu-latest`, `macos-latest`, `windows-latest` | Automated `daemon-release-matrix` builds + TS/Python/Rust tests |
 | <img src="https://img.shields.io/badge/-Node.js-339933?logo=nodedotjs&logoColor=white&style=flat-square" height="20"/> **Node.js & pnpm** | Node `22.20.0` (min `>=20.0.0`) · `pnpm 10.31.0` | Coordinator, Web Control Plane, Auth Backend, CLI, TUI, and SDK |
-| <img src="https://img.shields.io/badge/-Rust-CE422B?logo=rust&logoColor=white&style=flat-square" height="20"/> **Rust & Cargo** | `rustc 1.94.0` (MSRV `1.75+`) · Wasmtime `36` | `sharedots-daemon` zero-warning release binary & `rustdesk` core |
+| <img src="https://img.shields.io/badge/-Rust-CE422B?logo=rust&logoColor=white&style=flat-square" height="20"/> **Rust & Cargo** | `rustc 1.94.0` (MSRV `1.75+`) · Wasmtime `36` | `sharedots-daemon` zero-warning release binary |
 | <img src="https://img.shields.io/badge/-Python-3776AB?logo=python&logoColor=white&style=flat-square" height="20"/> **Python & Numerical Stack** | Python `3.11.0` · NumPy `2.1.3` · `cloudpickle >= 3.0` | `@client.remote` SDK, `.map()`, `gather()`, and `.npy` row-block execution |
-| <img src="https://img.shields.io/badge/-Android_SDK-3DDC84?logo=android&logoColor=black&style=flat-square" height="20"/> **Android Build Toolchain** | JDK `17` · Android SDK `36` · NDK `27.1.12297006` | `io.sharedots.remote` (`arm64-v8a`) & `com.remotedots.ai.mobile` (Universal 4-ABI) |
 | <img src="https://img.shields.io/badge/-Tauri_2-24C8DB?logo=tauri&logoColor=black&style=flat-square" height="20"/> **Desktop Packaging** | Tauri `2.0` + MSI/EXE (`@sharedots/desktop`) | Windows `x64` binaries under [`compiled-apps/desktop/windows-x64/`](compiled-apps/desktop/windows-x64) |
 
 ---
@@ -1385,7 +1371,7 @@ Baseline hardware & toolchain verification recorded in [`docs/14_VERIFICATION.md
 | **M3–M4** | TypeScript SDK, resource-aware scheduler, reservation ledger, chunked ArtifactStore, `.npy` aggregation, `SIGKILL` recovery | <img src="https://img.shields.io/badge/-Complete-059669?style=flat-square" height="20"/> |
 | **M5–M6** | Real benchmarks, 8-step E2E suite, Wasmtime WASI fuel/epoch sandbox, OCI `--network=none` executor | <img src="https://img.shields.io/badge/-Complete-059669?style=flat-square" height="20"/> |
 | **M7–M8** | Ink v5 TUI, Tailscale mesh probe, QR pairing, Python `@client.remote` / `.map()` / `SharedotsFuture` / `sd.gather()` | <img src="https://img.shields.io/badge/-Complete-059669?style=flat-square" height="20"/> |
-| **M9–M10** | Dynamic work-stealing micro-chunking, lease watchdog, Next.js Control Plane (`:3000`), Express/MongoDB 2FA (`:8000`), Remote-Dots & RemoteDots AI releases | <img src="https://img.shields.io/badge/-Complete-059669?style=flat-square" height="20"/> |
+| **M9–M10** | Dynamic work-stealing micro-chunking, lease watchdog, Next.js Control Plane (`:3000`), Tauri Desktop IDE (`@sharedots/desktop`) | <img src="https://img.shields.io/badge/-Complete-059669?style=flat-square" height="20"/> |
 | **M11** | Native GPU kernel execution across `CUDA`, `ROCm`, and `Metal` (`engines/gpu`) | <img src="https://img.shields.io/badge/-In_Progress-0EA5E9?style=flat-square" height="20"/> |
 | **M12** | Full Distributed ML training execution (`PyTorch` DDP/pipeline, `TensorFlow`, `JAX` in `engines/ml`) | <img src="https://img.shields.io/badge/-In_Progress-0EA5E9?style=flat-square" height="20"/> |
 | **M13–M14** | Prometheus metrics, OpenTelemetry tracing, and multi-coordinator global mesh federation | <img src="https://img.shields.io/badge/-Planned-6B7280?style=flat-square" height="20"/> |
@@ -1400,8 +1386,8 @@ Baseline hardware & toolchain verification recorded in [`docs/14_VERIFICATION.md
 | [`docs/06_PROTOCOL.md`](docs/06_PROTOCOL.md) | MsgPack frames, work-stealing & HMAC | [`docs/22_SEO.md`](docs/22_SEO.md) | Google Search Console, sitemap & robots guide |
 | [`docs/07_SCHEDULING.md`](docs/07_SCHEDULING.md) | Resource scoring, reservations & leases | [`docs/23_ML_WORKSPACE_COLAB_KAGGLE.md`](docs/23_ML_WORKSPACE_COLAB_KAGGLE.md) | Colab ML Workspace, Kaggle API & multi-GPU quick-test |
 | [`docs/08_WRITING_WORKLOADS.md`](docs/08_WRITING_WORKLOADS.md) | Python, WASI WASM & OCI authoring | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Branching model, conventions & PR workflow |
-| [`docs/10_REMOTEDOTS_AI_GUIDE.md`](docs/10_REMOTEDOTS_AI_GUIDE.md) | RemoteDots AI desktop/mobile setup & rebuilds | [`SECURITY.md`](SECURITY.md) | Coordinated vulnerability disclosure policy |
-| [`docs/11_SECURITY.md`](docs/11_SECURITY.md) | Trust boundaries, sandboxing, 2FA & proxy rules | [`PRIVACY.md`](PRIVACY.md) | Telemetry inventory & operator privacy guide |
+| [`docs/11_SECURITY.md`](docs/11_SECURITY.md) | Trust boundaries, sandboxing & security rules | [`SECURITY.md`](SECURITY.md) | Coordinated vulnerability disclosure policy |
+| [`PRIVACY.md`](PRIVACY.md) | Telemetry inventory & operator privacy guide | [`LICENSE`](LICENSE) | Apache License 2.0 |
 
 ### 3. Core Maintainers & Contributors
 
@@ -1409,9 +1395,9 @@ Baseline hardware & toolchain verification recorded in [`docs/14_VERIFICATION.md
 
 | Maintainer | GitHub | Core Ownership |
 |:---|:---|:---|
-| **Rachit Tiwari** | [![Rachit-Tiwari-7](https://img.shields.io/badge/-@Rachit--Tiwari--7-181717?logo=github&logoColor=white&style=flat-square)](https://github.com/Rachit-Tiwari-7) | Protocol, Coordinator, Work-Stealing Scheduler, Rust Daemon, CLI, Ink TUI & Standard Remote-Dots (`.exe` / `.apk`) |
-| **Mausam Kar** | [![Mausam5055](https://img.shields.io/badge/-@Mausam5055-181717?logo=github&logoColor=white&style=flat-square)](https://github.com/Mausam5055) | Web Control Plane (`:3000`), Auth & 2FA Backend (`:8000`), RemoteDots AI Suite (`.exe` / CLI Proxy), SEO & Documentation |
-| **Yamin** | [![ShaikhWarsi](https://img.shields.io/badge/-@ShaikhWarsi-181717?logo=github&logoColor=white&style=flat-square)](https://github.com/ShaikhWarsi) | Python `@remote` SDK, Execution Engines (`Python`/`WASI`/`OCI`/`ML`), Tauri Desktop Shell, Mobile & Platform Packaging |
+| **Rachit Tiwari** | [![Rachit-Tiwari-7](https://img.shields.io/badge/-@Rachit--Tiwari--7-181717?logo=github&logoColor=white&style=flat-square)](https://github.com/Rachit-Tiwari-7) | Protocol, Coordinator, Work-Stealing Scheduler, Rust Daemon, CLI & Ink TUI |
+| **Mausam Kar** | [![Mausam5055](https://img.shields.io/badge/-@Mausam5055-181717?logo=github&logoColor=white&style=flat-square)](https://github.com/Mausam5055) | Web Control Plane (`:3000`), SEO & Documentation |
+| **Yamin** | [![ShaikhWarsi](https://img.shields.io/badge/-@ShaikhWarsi-181717?logo=github&logoColor=white&style=flat-square)](https://github.com/ShaikhWarsi) | Python `@remote` SDK, Execution Engines (`Python`/`WASI`/`OCI`/`ML`), Tauri Desktop IDE & Packaging |
 
 <br/>
 
