@@ -2,6 +2,11 @@
   "name": "@sharedots/protocol",
   "version": "0.1.4",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sharedots/SHAREDOTS.git",
+    "directory": "packages/protocol"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

@@ -1,0 +1,174 @@
+name: Release & Publish Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish-packages:
+    name: Publish GitHub Packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.31.0
+
+      - name: Setup Node.js for GitHub Packages
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@sharedots"
+
+      - name: Install workspace dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build protocol, presets, SDK, and CLI
+        run: |
+          pnpm --filter @sharedots/protocol build
+          pnpm --filter @sharedots/presets build
+          pnpm --filter sharedots build
+          pnpm --filter @sharedots/tui build
+          pnpm --filter @sharedots/cli build
+
+      - name: Scope TS SDK for GitHub Packages
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "packages/sdk/package.json";
+            const pkg = JSON.parse(fs.readFileSync(p, "utf8"));
+            pkg.name = "@sharedots/sdk";
+            fs.writeFileSync(p, JSON.stringify(pkg, null, 2) + "\n");
+          '
+
+      - name: Publish @sharedots packages to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          publish_if_new() {
+            DIR="$1"
+            NAME=$(node -e "console.log(require('./$DIR/package.json').name)")
+            VER=$(node -e "console.log(require('./$DIR/package.json').version)")
+            if npm view "${NAME}@${VER}" version --registry=https://npm.pkg.github.com >/dev/null 2>&1; then
+              echo "Skipping ${NAME}@${VER} (already published)"
+            else
+              echo "Publishing ${NAME}@${VER}..."
+              (cd "$DIR" && pnpm publish --no-git-checks --registry=https://npm.pkg.github.com)
+            fi
+          }
+          publish_if_new packages/protocol
+          publish_if_new packages/presets
+          publish_if_new packages/sdk
+          publish_if_new packages/cli
+
+  build-python-sdk:
+    name: Build Python SDK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build wheel and sdist
+        working-directory: packages/sdk-python
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+
+      - name: Upload Python SDK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-sdk-dist
+          path: |
+            packages/sdk-python/dist/*.whl
+            packages/sdk-python/dist/*.tar.gz
+
+      - name: Publish to PyPI (if PYPI_API_TOKEN is configured)
+        if: ${{ env.HAS_PYPI_TOKEN == 'true' }}
+        env:
+          HAS_PYPI_TOKEN: ${{ secrets.PYPI_API_TOKEN != '' }}
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          python -m pip install --upgrade twine
+          twine upload packages/sdk-python/dist/*
+
+  create-release:
+    name: Create GitHub Release
+    needs: [publish-packages, build-python-sdk]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Python SDK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: python-sdk-dist
+          path: python-sdk-dist
+
+      - name: Resolve release tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: "Sharedots ${{ steps.tag.outputs.name }}"
+          draft: false
+          prerelease: false
+          body: |
+            ## Sharedots ${{ steps.tag.outputs.name }}
+
+            **Universal Distributed Compute Mesh & Distributed ML Execution Fabric**
+
+            ### Desktop App (Windows x64)
+            - **`Sharedots-Desktop_0.1.0_x64_en-US.msi`** — Windows MSI installer (`@sharedots/desktop` Tauri 2 app with VS Code-style Workspace IDE, dataset/zip sharding, and live room telemetry)
+            - **`sharedots-desktop.exe`** — Portable Windows x64 executable
+
+            ### Python `@remote` SDK
+            Install directly from this release:
+            ```bash
+            pip install https://github.com/Sharedots/SHAREDOTS/releases/download/${{ steps.tag.outputs.name }}/sharedots-0.1.0-py3-none-any.whl
+            ```
+
+            ### GitHub Packages (`npm.pkg.github.com`)
+            - `@sharedots/protocol` (`0.1.4`)
+            - `@sharedots/presets` (`0.1.0`)
+            - `@sharedots/sdk` (`0.1.3`)
+            - `@sharedots/cli` (`0.1.24`)
+
+            ```bash
+            npm config set @sharedots:registry https://npm.pkg.github.com
+            npm install @sharedots/sdk @sharedots/cli
+            ```
+          files: |
+            compiled-apps/desktop/windows-x64/sharedots-desktop.exe
+            compiled-apps/desktop/windows-x64/Sharedots-Desktop_0.1.0_x64_en-US.msi
+            python-sdk-dist/*.whl
+            python-sdk-dist/*.tar.gz
